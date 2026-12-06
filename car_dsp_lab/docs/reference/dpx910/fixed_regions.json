@@ -1,0 +1,449 @@
+{
+  "source": "Original calibrated reference.png coordinates; only region metadata retained from the previous label review",
+  "regions": [
+    {
+      "name": "frequency_60",
+      "text": "60",
+      "rect": [
+        301,
+        610,
+        43,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_120",
+      "text": "120",
+      "rect": [
+        413,
+        610,
+        57,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_250",
+      "text": "250",
+      "rect": [
+        530,
+        610,
+        59,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_500",
+      "text": "500",
+      "rect": [
+        646,
+        610,
+        63,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_1k",
+      "text": "1k",
+      "rect": [
+        780,
+        610,
+        35,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_2k",
+      "text": "2k",
+      "rect": [
+        893,
+        610,
+        41,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_4k",
+      "text": "4k",
+      "rect": [
+        1012,
+        610,
+        41,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_8k",
+      "text": "8k",
+      "rect": [
+        1130,
+        610,
+        41,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "frequency_16k",
+      "text": "16k",
+      "rect": [
+        1239,
+        610,
+        54,
+        26
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "close_left",
+      "text": "CLOSE",
+      "rect": [
+        78,
+        222,
+        94,
+        25
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "open_left",
+      "text": "OPEN",
+      "rect": [
+        81,
+        570,
+        78,
+        25
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "front_left",
+      "text": "FRONT",
+      "rect": [
+        156,
+        300,
+        84,
+        20
+      ],
+      "negative": true,
+      "always_dim": false
+    },
+    {
+      "name": "rear_left",
+      "text": "REAR",
+      "rect": [
+        155,
+        498,
+        86,
+        19
+      ],
+      "negative": true,
+      "always_dim": false
+    },
+    {
+      "name": "lr_left",
+      "text": "L",
+      "rect": [
+        190,
+        397,
+        14,
+        20
+      ],
+      "negative": true,
+      "always_dim": false
+    },
+    {
+      "name": "close_right",
+      "text": "CLOSE",
+      "rect": [
+        1427,
+        217,
+        93,
+        25
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "open_right",
+      "text": "OPEN",
+      "rect": [
+        1433,
+        565,
+        76,
+        25
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "front_right",
+      "text": "FRONT",
+      "rect": [
+        1354,
+        294,
+        84,
+        20
+      ],
+      "negative": true,
+      "always_dim": false
+    },
+    {
+      "name": "rear_right",
+      "text": "REAR",
+      "rect": [
+        1354,
+        492,
+        84,
+        20
+      ],
+      "negative": true,
+      "always_dim": false
+    },
+    {
+      "name": "lr_right",
+      "text": "R",
+      "rect": [
+        1389,
+        390,
+        15,
+        22
+      ],
+      "negative": true,
+      "always_dim": false
+    },
+    {
+      "name": "dsp",
+      "text": "DSP",
+      "rect": [
+        230,
+        694,
+        91,
+        23
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "loudness",
+      "text": "L.O.S",
+      "rect": [
+        460,
+        669,
+        81,
+        27
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "repeat",
+      "text": "D.REP",
+      "rect": [
+        606,
+        670,
+        101,
+        27
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "scan",
+      "text": "D.SCN",
+      "rect": [
+        760,
+        670,
+        102,
+        27
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "random",
+      "text": "M.RDM",
+      "rect": [
+        913,
+        668,
+        113,
+        27
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "tuner",
+      "text": "TUN",
+      "rect": [
+        1424,
+        596,
+        73,
+        31
+      ],
+      "negative": false,
+      "always_dim": false
+    },
+    {
+      "name": "att",
+      "text": "ATT",
+      "rect": [
+        43,
+        613,
+        53,
+        22
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "menu",
+      "text": "MENU",
+      "rect": [
+        129,
+        613,
+        72,
+        22
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "mono",
+      "text": "MONO",
+      "rect": [
+        25,
+        648,
+        82,
+        24
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "af",
+      "text": "AF",
+      "rect": [
+        132,
+        650,
+        31,
+        22
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "st",
+      "text": "ST",
+      "rect": [
+        44,
+        684,
+        39,
+        25
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "fm",
+      "text": "FM",
+      "rect": [
+        352,
+        651,
+        48,
+        24
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "multi",
+      "text": "MULTI",
+      "rect": [
+        348,
+        693,
+        58,
+        23
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "cd_ch",
+      "text": "CD·CH",
+      "rect": [
+        1254,
+        649,
+        122,
+        28
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "cd",
+      "text": "CD",
+      "rect": [
+        1378,
+        650,
+        51,
+        27
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "md_ch",
+      "text": "MD·CH",
+      "rect": [
+        1254,
+        686,
+        122,
+        28
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "md",
+      "text": "MD",
+      "rect": [
+        1378,
+        686,
+        51,
+        28
+      ],
+      "negative": false,
+      "always_dim": true
+    },
+    {
+      "name": "in",
+      "text": "IN",
+      "rect": [
+        1210,
+        692,
+        30,
+        23
+      ],
+      "negative": false,
+      "always_dim": true
+    }
+  ]
+}

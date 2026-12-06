@@ -1,0 +1,18 @@
+[
+  {
+    "path": "frameworks/av/services/audioflinger/Effects.cpp",
+    "source_url": "https://android.googlesource.com/platform/frameworks/av/+/refs/heads/android16-release/services/audioflinger/Effects.cpp?format=TEXT",
+    "sha256": "d3677d8236fb92a0f7ce9f3f1b4f5aa2e30e5c7c5cb8dd07a222e2de8a3c71d5",
+    "source_branch": "android16-release",
+    "license": "Apache-2.0",
+    "status": "source proposal; not compiled or deployed"
+  },
+  {
+    "path": "frameworks/av/services/audiopolicy/common/managerdefinitions/include/EffectDescriptor.h",
+    "source_url": "https://android.googlesource.com/platform/frameworks/av/+/refs/heads/android16-release/services/audiopolicy/common/managerdefinitions/include/EffectDescriptor.h?format=TEXT",
+    "sha256": "8976c8c034b06024b7cad4da3f2429e9ca2205e6c42ff529dc7d9217582f9f6b",
+    "source_branch": "android16-release",
+    "license": "Apache-2.0",
+    "status": "source proposal; not compiled or deployed"
+  }
+]

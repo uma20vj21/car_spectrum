@@ -1,0 +1,31 @@
+{
+  "cols": 64,
+  "rows": 32,
+  "steps": 8,
+  "source_url": "https://cartune.co.jp/notes/2X1z2GKzMm",
+  "source_sha256": "c9df715d06d2af256c67aaaed6d6f4790c7aeeb674990af495be1e281962cc25",
+  "method": "Constrained geometric fit to 25 s / 26 s red emitter cores. Straight edges, left/right symmetry and four diagonal separations; no pixel-wise tracing of bloom or white-bar occlusion. Values are visual estimates, not manufacturer specifications.",
+  "registration": "Projective rectification fitted to the four outer red-frame edge lines.",
+  "red_core_threshold": "50% of maximum R-0.6G-0.6B in each source endpoint; excludes optical bloom.",
+  "thin_geometry": [
+    6,
+    3,
+    2,
+    5.5,
+    2
+  ],
+  "thick_geometry": [
+    8,
+    5,
+    3,
+    5.5,
+    2
+  ],
+  "geometry_order": [
+    "side",
+    "top",
+    "bottom",
+    "diagonal_offset",
+    "diagonal_width"
+  ]
+}

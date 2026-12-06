@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "name": "Club Disco",
+  "sound_field": "k_club",
+  "scope": "Observed shape and order; audio response and 60Hz intermediate timing approximate",
+  "master": {
+    "shape": [
+      1,
+      32,
+      64
+    ],
+    "fps": 1,
+    "packed": "c-obf(H6rX2txz^|IzDCr;-Th=F4c$O+bah&@KLj=l-nkzXR;Fro@O19q#7z<cV?b4}X!cFa$3Ae>nTIK<5uH-VA}?UYu}Fp9HM-4>+ek1>n7Zd#nq$WA&Q;jX&Yz?&SjK^w(Ku1(dg5@F;NO55<GP!9VsJx6h^j+i5`n|M|~m9iRwA!4fA>{a4)Kj;eky@1M?_bpJ!t;Vcl(e?=`G1#%qQ#M^Ma|17o*%njeh2ls;Frnru;${(}S|G<&pmL=~wZW(U9d*;u$$>)lb&+FfD*WI7roLhgH!&>|DPjDdZ2kn;+3%~^y"
+  },
+  "rest": {
+    "shape": [
+      1,
+      32,
+      64
+    ],
+    "fps": 1,
+    "packed": "c-p0vfewHm2t<+p|LAHdf`%NVTU*U{hloT}8+=c2*_`Y52yWa+&HFv$zroKF_qX^fVFi-76`&m6!xw?7dl!hK@C7RVDtu%E2Ji7$0fxgLXDtGh@}I@qt1;)Vs~`6l0egW)GNA*cDL~>s5(-}5xlju*j(__nah<^7e*oyC(}1|&s>(S1#ce?ya<6fAE;5XB9p?aNuh;*@8-}xsw-bKYz2NJTy@dw&QXahdNB9zf_y3h~0n<tY5C"
+  },
+  "entry": {
+    "shape": [
+      7,
+      32,
+      64
+    ],
+    "fps": 15,
+    "packed": "c-rlmQIgy+2t?c5|Ik~T%s7(OKqHcx+KR@%X+0wgo;SA3T30h}cKC;X_=kV^hky8ofB1)g_=kV^hky7V<>Pg2^U<%r$<N~dy8gre@qFv?d;JIdBp*HgcmAjI(dDDd$N$W~di>AMpEe)X<YUXfaDFO(jEq;6KRyF*9|C?J4*7Gu%wOZE@J(O`e32g1FD@YR-M7K$+`leFb2ykg@A&W2SE}EZxVJ#YAI?8E_CIZ)sQ>N-u)!Z1_-^ES|Nj+!xqd!@WIkV@@ch>uFckXV*zhg(-xMs*pP_`E{^#+X{l7N(YCPWm&ioe_h|j+@>#zA2$}ixvSBB{#$2j5>|5x}%4J7lK{}Jwg5~mBebI%c|SietK>(_2y<$Jep!nwcCU7>#Nf4P3o|0we(|J3*Y(ZD*N`k#!Etp7*<qsU+UzsVmrFy%k&x5PvKG^!T=r+gMi7&oH}aR2{`L*RS<U*nVyU*M4Vdfcf$h$He}Ic|3G9iaM7`Pbv|ts@jj{11POzMf6uf4Kf<0++qd`trrk{+ZWQ8K3%J=Trade8>MP-!<_3D&@{SU!Z@+oX-#a|DF$F{r&<w{K^0C1$=(u|C}HBA0<BXe}PZ@FYqJ(L*fVi$N2Yn*8i*jagP|G|2f};^XK{>_l%@`!T;kVe7yH5{)Y|oX&p+L{|CK1_@e(kzUY6CKgTVP&wPXEf6g!XpYaR+XZ(u)vGPm)U*~_#|0}=d|Cx`?pL0q}{!hb+|I>Kl|4N+szZhTqUx_pS@6bp8$N$fh`+x8Dl>#*XYq#(FU*ZS;SNM_tg#|+YD~~Ypf2Gfv{|gIH|5pcyHwSn9AJG*5OL27LzW;-`<o_sc`*B_1&u`1kc-8;p%XZ2C?8A7)|Ma_h!T<cTyzc++-xo5?I_v"
+  },
+  "entry_edges": [
+    [
+      32,
+      32
+    ],
+    [
+      32,
+      32
+    ],
+    [
+      28,
+      35
+    ],
+    [
+      20,
+      44
+    ],
+    [
+      12,
+      50
+    ],
+    [
+      4,
+      60
+    ],
+    [
+      0,
+      64
+    ],
+    [
+      0,
+      64
+    ]
+  ],
+  "motion": {
+    "shape": [
+      44,
+      32,
+      64
+    ],
+    "fps": 15,
+    "packed": "c-rmV+j5*b5JurvzyCwWsSKb)pM-Le*vqckmF=2e4GhBvEsRCped*VC@nz5V{PQf_v`P2<_5VBdm+<fZ*6WY)KSPWIY{tg{WH0_%{Cj}6)jtE|OW_ajrhd2hl@%D`pXC_`(DLG6@AW-^Y}J2u-p}5+SHIu;>-Fye#t+c7F-vctJOjvG|JtC%kMHxsegLh<?fRSXegj_hgMb)Enqu5PRK1SNX?)zFf^FZ&)%hTo<N7|XNnE{S{b{__;_Aj*6c5(^j?XVy51~nX+C6lspT(yo@ccdg!hih7fBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%-}Zmp{`wB^L;vNy|KkAqK7QbT@3HQ^b@Q93>27mj+4|+F`~P@v`d@n&y7;dDjz7iv&Ih>aZ~ubPU#<9SNif&1l06RdE<UdRMqCa5x8l0^pKN<e!71L7kBxJ{eyaP2kW9f^yv1=z<1MW2)prz}tC!->5{xJE!SUCKt85&;&A1%IjT4x99RKkj|M7qJ7yt1e|M4IH@gM*3AOH9LZ}^Y@_>ceikN^0O|M-vp_>ceikN^0O|M-vp_>ceikN^0O|M-vp_>ceikN^0O|M-vp_>cei|F8P5`2QpQ*E9e1%zr)eU(fv4GynC>e=Yi7i@W}B#dY=9ji2~$$IVCBRO9&1^M82$56}PM`9D1Whv)zB{2%=1`k(86`u|-2)BmUcPyZkP@gM*3AOG<m|MCC3`o9dZ=f9r$uV?;SD^MIjyMDjD1X|?N@jq>#XDd*SujeC`6=<vfJ1cNozxIE(HlWpiE^WZi5KjMF$}<2?|G#_=WcUB;r%-PFppl%P|G4q>SmT|4731sqU(^Q<`~R9ff7xl^FQ3O!d<0Z?;$9Cti??cAU!1y>;z<KPkGD!(%ME;|x|SRGrTK^EoO>9j(>vFB-J!ysRQ>(0B)sfW)0}L0ooV`Cu7CUge9JXJp}qn5JU~=Gy8gd5Z1d|s$GTzhhXI;jzl+bGzs~^I@z{OqqPO*lw{-32#jn&K;-kp(0Quru{%7^A34GbAFZTR@rT)UV;eS}aKYZB!#`V|s!Ro)i{~K4o&iw~w{owk4Iu4rqpL6wX+<(xl`tIesPFJGWzr(m1^Z#R9^7y>}kAp1-%q6}YKE}_&9G?xg2{Y>31}AYb;>}ukwd2i-x461hKW`t5e6Q>8UH^BBf18ul?|53~|EE=Q7hlBuJS?A=6aVFZ^}pdi{^LLX<3Il6KiB{GkN^0O|M-vp_>ceikN^0O|M-vp_>ceikN^0O|M-vp_>ceikN^0O|M-vp_>ceikN^0O|M-vp_>ceikN^0O|M-vp_>ceikN^0O|M-vp|Cawe|BvVY@%%rY|Ht$Hc>W*H|ND8*|HFU$$AA3CfBeV)ALqXY-xB<3k$Xkrxc!rEm?&=hU##!;|7-Pw{(q%@{P%yllZY&C_W%1$nZ?ci|FaVATUYq|KZW{E|39u@=>I=Xq>JzPUtRyuf4_d*|IgMx?f*yh3;qA7{zm`bs=v|yx9V^7|E>LRqyPWsr%^oY|6f0i;z9radPNpjyZ`^ZVm@FlajXCTyk?2FIqnfQ)wc}J<7&j4weV`k#fs<s|GEBl|9`1p@Bfc`rMLLj23)JFxQj2#OD&NV|M4IH@gM*3AOG<m|M4IH@gM*3AOF9<|KEK6f1W_voc|Zo|ML8QG=S{IyBYDy?5kUSIs*wO(47I^)F18#sLcN_)AiE;T3&o({&lDRGXJ|*-<f}|4iL<LOX)2P{e3<Ezj5HO>Tkv^|AT;-)Ayx#JpcbHE~oKvhtlZA3G?=W(iC!X`@mK_o4{8057-~ZTP^<j_JOSWJb5q0yT9Dq2WG+~k2inz|0mx6hyVDG|M-vp_>ccT+5cDf|I69^|8jQ!e?EcmB7Wfi+&<oT>()t}Y`1wPEQZ^dtNzM*|Gy6Re^<Vy`~P?RPwziZLh=3Y$=<g%@SkpE!Cy;)xqg-Gss5|@xc(b)HT>U->*9a1?X&*BroZ>%{{H`6-9Ln+H_?~kEsV#X`REq*Pj#=pqu>;mQoK3yfWh&%IlqBlJ$!rp|JQNj1g0LxfBeUP{Kx;l?|(b<zy06-H~hzc{KtR%$AA3)>;5<V$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$AA3CfBeUP{KtR%$N#$jzX0xss96"
+  },
+  "source": {
+    "source": "youtube",
+    "start_s": 96.3,
+    "end_s": 99.7,
+    "fps": 30,
+    "source_uncertainty_s": 0.03333333333333333,
+    "quad_xy": [
+      [
+        677.1,
+        375.5
+      ],
+      [
+        1225.25,
+        375.5
+      ],
+      [
+        1225.25,
+        654.35
+      ],
+      [
+        677.1,
+        654.35
+      ]
+    ],
+    "white_core_threshold": "G>175,B>150,G>=0.8R,B>=0.75R; white sites only",
+    "red_core_threshold": "R>195,R-G>20,R-B>45; red sites only",
+    "video_id": "iz669ZA5A7g",
+    "training_source_indices": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50,
+      52,
+      54,
+      56,
+      58,
+      60,
+      62,
+      64,
+      66,
+      68,
+      70,
+      72,
+      74,
+      76,
+      78,
+      80,
+      82,
+      84,
+      86,
+      88,
+      90,
+      92,
+      94,
+      96,
+      98,
+      100
+    ],
+    "holdout_source_indices": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23,
+      25,
+      27,
+      29,
+      31,
+      33,
+      35,
+      37,
+      39,
+      41,
+      43,
+      45,
+      47,
+      49,
+      51,
+      53,
+      55,
+      57,
+      59,
+      61,
+      63,
+      65,
+      67,
+      69,
+      71,
+      73,
+      75,
+      77,
+      79,
+      81,
+      83,
+      85,
+      87,
+      89,
+      91,
+      93,
+      95,
+      97,
+      99,
+      101
+    ],
+    "motion_start_s": 96.76666666666667,
+    "master_sha256": "30630d64d29c170bbe73b4cb308dbeb074be96368dfb7474a4c8048ac451dd3e",
+    "video_sha256": "3b2b630ffbb141ba876697b93edb44a9c55ea5ce0f6a9ba329e400168685e8f8"
+  }
+}

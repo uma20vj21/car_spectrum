@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "car-dsp-lab"
+version = "3.0.0"
+description = "Windows audio sound-field and spectrum lab"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26,<3",
+    "scipy>=1.12,<2",
+    "soundfile>=0.12,<1",
+    "sounddevice>=0.5.6,<1",
+    "SoundCard>=0.4.6,<1",
+    "websockets>=15,<18",
+    "pygame-ce>=2.5.8,<3",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.11"]
+android = ["grpcio>=1.76,<2", "grpcio-tools>=1.76,<2"]
+
+[project.gui-scripts]
+car-dsp-lab = "car_dsp_lab.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+car_dsp_lab = ["resources/*.dll", "assets/*.wav", "assets/dpx9000/*.png", "assets/dpx9000/*.json", "assets/dpx9000/*.ttf", "assets/dpx9000/licenses/*.txt", "assets/dpx910/*.png", "assets/dpx910/*.json", "assets/dpx910/observed/*.jpg"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

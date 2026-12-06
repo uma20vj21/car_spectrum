@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "hold_s": 0.495,
+  "step_dots": 8,
+  "speed_width_per_s": 0.0597674959,
+  "spacing_px": 725.0,
+  "origin_anchor": [
+    581.8,
+    149.5
+  ],
+  "alternate_y": 8.4,
+  "gait": [
+    [
+      0.495,
+      "walk_a"
+    ],
+    [
+      0.495,
+      "walk_b"
+    ],
+    [
+      0.495,
+      "walk_c"
+    ],
+    [
+      0.495,
+      "walk_d"
+    ]
+  ],
+  "background_period_s": 6.933333333,
+  "background_offset_s": 0.34,
+  "moon": [
+    [
+      0,
+      "moon_full"
+    ],
+    [
+      0.19,
+      "moon_half"
+    ],
+    [
+      0.34,
+      "moon_crescent"
+    ],
+    [
+      0.44,
+      "moon_dark"
+    ],
+    [
+      0.53,
+      "moon_crescent"
+    ],
+    [
+      0.69,
+      "moon_half"
+    ],
+    [
+      0.84,
+      "moon_full"
+    ]
+  ],
+  "pyramid": [
+    [
+      0,
+      "pyramid_full"
+    ],
+    [
+      0.25,
+      "pyramid_outline"
+    ],
+    [
+      0.34,
+      "pyramid_sparse"
+    ],
+    [
+      0.55,
+      "pyramid_outline"
+    ],
+    [
+      0.7,
+      "pyramid_full"
+    ]
+  ],
+  "moon_position": [
+    234,
+    38
+  ],
+  "pyramid_position": [
+    1433,
+    53
+  ],
+  "stars": [
+    [
+      88,
+      67,
+      "dot"
+    ],
+    [
+      150,
+      76,
+      "cross"
+    ],
+    [
+      459,
+      83,
+      "dot"
+    ],
+    [
+      680,
+      57,
+      "cross"
+    ],
+    [
+      973,
+      96,
+      "dot"
+    ],
+    [
+      988,
+      116,
+      "cross"
+    ],
+    [
+      1114,
+      105,
+      "dot"
+    ],
+    [
+      1133,
+      91,
+      "dot"
+    ],
+    [
+      1152,
+      99,
+      "dot"
+    ],
+    [
+      1133,
+      132,
+      "dot"
+    ],
+    [
+      1177,
+      57,
+      "dot"
+    ],
+    [
+      1590,
+      66,
+      "dot"
+    ],
+    [
+      1671,
+      96,
+      "dot"
+    ],
+    [
+      1734,
+      75,
+      "dot"
+    ]
+  ],
+  "provenance": "Photo composition at time zero. CARTUNE first video shows held pose/position for about 0.495s. Cumulative movement is rounded to whole dots at that clock: mostly eight-dot jumps, occasional seven-dot correction retains the measured mean speed and avoids long-clip drift. Exact hardware timing and hidden pixels remain unverified."
+}

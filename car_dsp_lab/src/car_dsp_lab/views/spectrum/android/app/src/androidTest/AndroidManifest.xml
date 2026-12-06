@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <application>
+        <!-- Synthetic source in the test APK's own UID, separate from the DSP controller. -->
+        <activity android:name="jp.cardsp.lab.car_spectrum.OwnedAudioActivity"
+            android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" />
+    </application>
+</manifest>

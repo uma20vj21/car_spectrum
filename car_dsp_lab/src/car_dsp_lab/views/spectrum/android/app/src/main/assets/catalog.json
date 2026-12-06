@@ -1,0 +1,509 @@
+{
+  "presets": [
+    {
+      "key": "k_stadium",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Stadium",
+      "description": "大きな空間の遅い反射と弾む反響。",
+      "taps_ms": [
+        85,
+        143,
+        221,
+        337
+      ],
+      "early": 1.16,
+      "decay_s": 1.8,
+      "late": 0.62,
+      "pre_ms": 110,
+      "echo_ms": 275,
+      "feedback": 0.48,
+      "echo": 0.4,
+      "tail_hz": [
+        250,
+        4000
+      ],
+      "diffusion_ms": 80,
+      "width": 1.0,
+      "seed": 101
+    },
+    {
+      "key": "k_hall",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Concert Hall",
+      "description": "広いホールの反射と長めの残響。",
+      "taps_ms": [
+        32,
+        59,
+        96,
+        143
+      ],
+      "early": 0.96,
+      "decay_s": 2.6,
+      "late": 1.05,
+      "pre_ms": 50,
+      "echo_ms": 0,
+      "feedback": 0,
+      "echo": 0,
+      "tail_hz": [
+        80,
+        6800
+      ],
+      "diffusion_ms": 42,
+      "width": 0.96,
+      "seed": 202
+    },
+    {
+      "key": "k_live",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Live House",
+      "description": "中規模のステージに近い反射。",
+      "taps_ms": [
+        17,
+        31,
+        49,
+        77
+      ],
+      "early": 1.02,
+      "decay_s": 0.95,
+      "late": 0.64,
+      "pre_ms": 27,
+      "echo_ms": 0,
+      "feedback": 0,
+      "echo": 0,
+      "tail_hz": [
+        150,
+        7800
+      ],
+      "diffusion_ms": 12,
+      "width": 0.8,
+      "seed": 303
+    },
+    {
+      "key": "k_theater",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Theater",
+      "description": "やや暗い音色と包まれる余韻。",
+      "taps_ms": [
+        29,
+        43,
+        70,
+        105
+      ],
+      "early": 0.76,
+      "decay_s": 1.3,
+      "late": 0.72,
+      "pre_ms": 39,
+      "echo_ms": 0,
+      "feedback": 0,
+      "echo": 0,
+      "tail_hz": [
+        110,
+        4200
+      ],
+      "diffusion_ms": 25,
+      "width": 0.65,
+      "seed": 404
+    },
+    {
+      "key": "k_disco",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Disco",
+      "description": "大規模なディスコホールの反射とリズミカルな反響。",
+      "taps_ms": [
+        24,
+        48,
+        96,
+        144
+      ],
+      "early": 1.08,
+      "decay_s": 1.15,
+      "late": 0.58,
+      "pre_ms": 26,
+      "echo_ms": 160,
+      "feedback": 0.4,
+      "echo": 0.33,
+      "tail_hz": [
+        80,
+        6100
+      ],
+      "diffusion_ms": 16,
+      "width": 0.9,
+      "seed": 505
+    },
+    {
+      "key": "k_club",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Club Disco",
+      "description": "小規模なディスコホール。短い反射でビートを明瞭に。",
+      "taps_ms": [
+        12,
+        23,
+        39,
+        62
+      ],
+      "early": 0.96,
+      "decay_s": 0.48,
+      "late": 0.36,
+      "pre_ms": 17,
+      "echo_ms": 110,
+      "feedback": 0.2,
+      "echo": 0.14,
+      "tail_hz": [
+        140,
+        7200
+      ],
+      "diffusion_ms": 5,
+      "width": 0.78,
+      "seed": 606
+    },
+    {
+      "key": "k_jazz",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Jazz Club",
+      "description": "演奏が近い小空間。",
+      "taps_ms": [
+        14,
+        27,
+        43,
+        66
+      ],
+      "early": 0.78,
+      "decay_s": 0.68,
+      "late": 0.5,
+      "pre_ms": 21,
+      "echo_ms": 0,
+      "feedback": 0,
+      "echo": 0,
+      "tail_hz": [
+        120,
+        5200
+      ],
+      "diffusion_ms": 8,
+      "width": 0.7,
+      "seed": 707
+    },
+    {
+      "key": "k_studio",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Studio",
+      "description": "残響の少ない録音室。",
+      "taps_ms": [
+        8,
+        14,
+        23,
+        37
+      ],
+      "early": 0.4,
+      "decay_s": 0.14,
+      "late": 0.045,
+      "pre_ms": 8,
+      "echo_ms": 0,
+      "feedback": 0,
+      "echo": 0,
+      "tail_hz": [
+        250,
+        6000
+      ],
+      "diffusion_ms": 3,
+      "width": 0.4,
+      "seed": 808
+    },
+    {
+      "key": "k_listening",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Listening",
+      "description": "原音を中心に、控えめな反射で整えるリスニングルーム。",
+      "taps_ms": [
+        6,
+        12,
+        21,
+        34
+      ],
+      "early": 0.31,
+      "decay_s": 0.32,
+      "late": 0.18,
+      "pre_ms": 14,
+      "echo_ms": 0,
+      "feedback": 0,
+      "echo": 0,
+      "tail_hz": [
+        100,
+        4400
+      ],
+      "diffusion_ms": 6,
+      "width": 0.55,
+      "seed": 909
+    },
+    {
+      "key": "k_church",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Church",
+      "description": "大聖堂を思わせる長い余韻。小編成のクラシック向け。",
+      "taps_ms": [
+        51,
+        97,
+        159,
+        243
+      ],
+      "early": 1.02,
+      "decay_s": 4.15,
+      "late": 1.18,
+      "pre_ms": 72,
+      "echo_ms": 333,
+      "feedback": 0.32,
+      "echo": 0.13,
+      "tail_hz": [
+        65,
+        7600
+      ],
+      "diffusion_ms": 80,
+      "width": 1.0,
+      "seed": 1010
+    },
+    {
+      "key": "k_bypass",
+      "maker": "KENWOOD DPX-770MD (1998/99)",
+      "name": "Bypass",
+      "description": "効果音を加えない。",
+      "taps_ms": [],
+      "early": 0,
+      "decay_s": 0,
+      "late": 0,
+      "pre_ms": 0,
+      "echo_ms": 0,
+      "feedback": 0,
+      "echo": 0,
+      "tail_hz": [
+        180,
+        6500
+      ],
+      "diffusion_ms": 12,
+      "width": 0.85,
+      "seed": 318
+    }
+  ],
+  "eq_models": {
+    "kenwood": {
+      "name": "KENWOOD DPX-770MD · 9 BAND",
+      "bands": [
+        60,
+        120,
+        250,
+        500,
+        1000,
+        2000,
+        4000,
+        8000,
+        16000
+      ],
+      "limit": 6,
+      "step_db": 1.5,
+      "presets": [
+        "Rock",
+        "Pops",
+        "Dance",
+        "Vocal",
+        "Flat",
+        "User"
+      ]
+    }
+  },
+  "choices": {
+    "nuance": [
+      "Low",
+      "Mid",
+      "High"
+    ],
+    "room": [
+      "Small",
+      "Medium",
+      "Large"
+    ],
+    "position": [
+      "All",
+      "Front Right",
+      "Front Left",
+      "Front",
+      "Rear"
+    ]
+  },
+  "ranges": {
+    "early_pct": [
+      0,
+      200
+    ],
+    "late_pct": [
+      0,
+      200
+    ],
+    "echo_pct": [
+      0,
+      200
+    ],
+    "rear_pct": [
+      0,
+      200
+    ],
+    "bass_db": [
+      -6,
+      6
+    ],
+    "treble_db": [
+      -6,
+      6
+    ],
+    "compression": [
+      0,
+      3
+    ],
+    "dbb_step": [
+      1,
+      3
+    ]
+  },
+  "dsp_cycle": [
+    "k_stadium",
+    "k_hall",
+    "k_live",
+    "k_theater",
+    "k_disco",
+    "k_club",
+    "k_jazz",
+    "k_studio",
+    "k_listening",
+    "k_church",
+    "k_bypass"
+  ],
+  "eq_cycle": [
+    "Rock",
+    "Pops",
+    "Dance",
+    "Vocal",
+    "Flat",
+    "User"
+  ],
+  "spectrum_cycle": [
+    "crossWave",
+    "blueCurtain",
+    "peakHold",
+    "boomerang",
+    "plasma",
+    "custom"
+  ],
+  "mode_labels": {
+    "crossWave": "Cross Wave",
+    "blueCurtain": "Blue Curtain",
+    "peakHold": "Peak Hold",
+    "boomerang": "Boomerang",
+    "plasma": "Plasma",
+    "custom": "User"
+  },
+  "defaults": {
+    "preset_key": "k_hall",
+    "nuance": "Mid",
+    "dbb_step": 2,
+    "room": "Medium",
+    "position": "All",
+    "early_pct": 100,
+    "late_pct": 100,
+    "echo_pct": 100,
+    "rear_pct": 100,
+    "bass_db": 0,
+    "treble_db": 0,
+    "compression": 0,
+    "eq_model": "kenwood",
+    "eq_mode": "Flat",
+    "eq_gains": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "display_defaults": {
+    "model": "dpx770",
+    "mode": "peakHold",
+    "top_mode": "track",
+    "scroll_mode": "long",
+    "show_artist": true,
+    "red_enabled": true,
+    "brightness": 13,
+    "dimmed": false,
+    "blue_pattern": 2,
+    "white_pattern": 2,
+    "analyzer_9000": 1,
+    "red_9000": 6,
+    "white_9000": 9,
+    "custom_9000": true,
+    "top_9000": "track",
+    "analyzer_910": 0,
+    "top_910": "track",
+    "opening_on_start": true,
+    "opening_on_switch": true,
+    "spectrum_gain_db": 12,
+    "spectrum_response": 4,
+    "beat_sync_9000": false
+  },
+  "eq_curves": {
+    "Rock": [
+      6.0,
+      4.5,
+      1.5,
+      -1.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.5
+    ],
+    "Pops": [
+      0.0,
+      4.5,
+      1.5,
+      0.0,
+      3.0,
+      6.0,
+      1.5,
+      3.0,
+      3.0
+    ],
+    "Dance": [
+      3.0,
+      6.0,
+      1.5,
+      -1.5,
+      -3.0,
+      1.5,
+      3.0,
+      3.0,
+      4.5
+    ],
+    "Vocal": [
+      -4.5,
+      -3.0,
+      -1.5,
+      3.0,
+      7.5,
+      6.0,
+      4.5,
+      -1.5,
+      -4.5
+    ],
+    "Flat": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}

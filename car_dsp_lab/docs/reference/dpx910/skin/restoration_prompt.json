@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-07",
+  "mode": "builtin image_gen edit",
+  "source": "reports/reference_910/research/rectified/ameba_close_display_front.png",
+  "prompt": "Use case: precise-object-edit, conservative photographic denoising and super-resolution ONLY. Edit target: the supplied front-rectified real photo of a Kenwood DPX-910MD VFD display. Return the exact same photograph, same crop and 2400:1116 aspect ratio, but with camera noise, grain and JPEG artifacts reduced and optical detail clearer at a higher resolution. This is NOT a redesign or vectorization. Retain the existing photographed lettering and irregular phosphor shapes exactly. Do NOT typeset, reletter, substitute any font, straighten glyphs, regularize emitter shapes, change the number of rows/columns, move anything, sharpen into new invented edges, or relight any inactive indicator. Keep the original continuously shaped CLOSE OPEN FRONT REAR L R TUN frequency legends and bottom status icons EXACTLY as the original source photo, including their shapes, spacing and negative lettering. Keep all dim legends at the original brightness; do not make their text readable by inventing it. Keep the brown/dark glass and broad reflections if removing them would alter the illuminated details; the application will later extract only the photographed graphics. Preserve the central 18 x 26 unlit horizontal segments and 17 elements of each side meter. Preserve all top pixel text exactly without redraw. Gently recover fine detail by denoising, preserve natural soft phosphor bloom, avoid crisp synthetic icon-like artwork. Highest priority: registration and exact original silhouettes; second priority: cleaner photograph. No added text or symbols, no margins.",
+  "generated": "C:/Users/34gtr/.codex/generated_images/01a10ea3-f915-7c13-9d0b-a74d7a8f0572/exec-add1a054-c5ed-4066-b865-56de206dc2db.png",
+  "candidate": "candidate_02.png",
+  "decision": "Selected for illumination/color guidance only (10%); all generated glyph silhouettes rejected. Runtime shapes are locked to source_front.png.",
+  "retained_source": "docs/reference/dpx910/skin/source_front.png",
+  "selected_guide": "docs/reference/dpx910/skin/illumination_guide.png"
+}

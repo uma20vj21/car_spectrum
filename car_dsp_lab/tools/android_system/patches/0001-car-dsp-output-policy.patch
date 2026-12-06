@@ -1,0 +1,29 @@
+--- a/frameworks/av/services/audioflinger/Effects.cpp
++++ b/frameworks/av/services/audioflinger/Effects.cpp
+@@ -2961,6 +2961,15 @@
+ 
+ bool EffectChain::isEffectEligibleForSuspend(const effect_descriptor_t& desc)
+ {
++    // Keep this authored output-mix DSP independent of player session effects.
++    static const effect_uuid_t carDspType = {
++        0x6d681b02, 0x1074, 0x4b54, 0xa6f3,
++        {0x62, 0x52, 0x29, 0x05, 0x70, 0x01}
++    };
++    if (mSessionId == AUDIO_SESSION_OUTPUT_MIX &&
++        memcmp(&desc.type, &carDspType, sizeof(effect_uuid_t)) == 0) {
++        return false;
++    }
+     // auxiliary effects and visualizer are never suspended on output mix
+     if ((mSessionId == AUDIO_SESSION_OUTPUT_MIX) &&
+         (((desc.flags & EFFECT_FLAG_TYPE_MASK) == EFFECT_FLAG_TYPE_AUXILIARY) ||
+--- a/frameworks/av/services/audiopolicy/common/managerdefinitions/include/EffectDescriptor.h
++++ b/frameworks/av/services/audiopolicy/common/managerdefinitions/include/EffectDescriptor.h
+@@ -129,7 +129,7 @@
+     /**
+      * Maximum memory allocated to audio effects in KB
+      */
+-    static const uint32_t MAX_EFFECTS_MEMORY = 512;
++    static const uint32_t MAX_EFFECTS_MEMORY = 65535;
+ };
+ 
+ } // namespace android

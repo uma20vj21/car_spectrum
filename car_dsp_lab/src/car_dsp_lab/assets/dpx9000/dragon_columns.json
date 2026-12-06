@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "native_shape": [
+    32,
+    64
+  ],
+  "count": 23,
+  "height": 18,
+  "width": 1,
+  "pitch_reference": 2,
+  "span": 61,
+  "starts": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    11,
+    13,
+    15,
+    18,
+    21,
+    24,
+    28,
+    32,
+    36,
+    40,
+    43,
+    46,
+    49,
+    51,
+    53,
+    56,
+    58,
+    60
+  ],
+  "speed_columns_s": 28.5,
+  "period_columns": 111,
+  "source": {
+    "file": "C:\\Users\\34gtr\\Videos\\\u30ec\u30b3\u30fc\u30c7\u30a3\u30f3\u30b0 2026-11-17 211016.mp4",
+    "sha256": "0c0cc4b127d12d7a6915423ec514c7e38a87b8f550808580aee3733a3fe584df",
+    "fps": 30,
+    "fit_range_s": [
+      0.2,
+      8.5
+    ],
+    "template_origin": 61,
+    "construction_frames": "Even native frames; odd frames reserved for comparison",
+    "width_decision": "User approved B: one vertical emitter column",
+    "method": "Joint transport/layout fit; two-position camera footprint; B emits one column",
+    "camera_footprint_columns": 2,
+    "red_core_rule": "R > 145, R-B > 45 on red sites; allow yellow clipped centres",
+    "search": {
+      "speed_columns_s": [
+        28,
+        32,
+        0.25
+      ],
+      "period_columns": [
+        108,
+        124
+      ],
+      "last_start": [
+        59,
+        72
+      ]
+    },
+    "limits": "Layout and repeat phase inferred from footage; not a factory ROM bitmap"
+  }
+}

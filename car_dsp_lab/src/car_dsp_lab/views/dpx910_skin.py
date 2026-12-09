@@ -7,8 +7,11 @@ from collections import OrderedDict
 import numpy as np
 import pygame
 
+from car_dsp_lab.views.dpx910_canvas import Canvas910, att_lamp
 from car_dsp_lab.views.reference_dots import feather_mask
 from car_dsp_lab.views.reference_view import fit_rect
+
+ATT_PHOTO_RECT = (43, 613, 53, 22)
 
 
 class Skin910:
@@ -76,6 +79,8 @@ class Skin910:
             sprite.blit(artwork, rect.topleft)
         self.legend = pygame.image.load(str(profile.folder / "frequency.png")).convert(32)
         self.hd = self._load_photo_quality(logo)
+        att = pygame.Rect(ATT_PHOTO_RECT)
+        self.symbols["att"] = att_lamp(self.base.subsurface(att), low=8, full=17), att.topleft
         self._prepared_size = self._prepared = None
         self.text_dot = pygame.Surface((9, 9))
         a = np.indices((9, 9)).astype(float) - 4
@@ -116,8 +121,6 @@ class Skin910:
             raise ValueError("不明なDPX-910MD外観です。")
         self.selected = None
         if appearance == "selected" and (profile.folder / "selected_skin.json").is_file():
-            from car_dsp_lab.views.dpx910_canvas import Canvas910
-
             self.selected = Canvas910(profile)
 
     def _load_photo_quality(self, logo):
@@ -146,6 +149,8 @@ class Skin910:
             # final window, rather than through the larger photographic atlas.
             word = pygame.Rect([round(v * data["scale"]) for v in logo["relative_rect"]])
             symbols["dsp"][0].fill((0, 0, 0), word)
+        att = pygame.Rect([round(v * data["scale"]) for v in ATT_PHOTO_RECT])
+        symbols["att"] = att_lamp(base.subsurface(att), low=9, full=19), att.topleft
         logging.getLogger(__name__).info(
             "910 photo loaded; canvas=2400x1116; source_sha256=%s; original silhouettes; direct window scaling",
             data["source_sha256"],
@@ -235,7 +240,7 @@ class Skin910:
             result = self.base.copy()
             result.blit(self.legend, (260, 601), special_flags=pygame.BLEND_RGB_MAX)
             for name, lit in frame.indicators.items():
-                if lit and name != "dsp" and name in self.symbols:
+                if lit and name not in ("dsp", "att") and name in self.symbols:
                     sprite, xy = self.symbols[name]
                     result.blit(sprite, xy, special_flags=pygame.BLEND_RGB_MAX)
             for side, mask in (("left", frame.side_left), ("right", frame.side_right)):
@@ -258,14 +263,12 @@ class Skin910:
             ref = self.reference.copy()
             ref.set_alpha(110)
             result.blit(ref, (0, 0))
-        # A recorded demonstration can contain a burned-in DSP lamp. Replace
-        # that region in every provider, including photo comparison, so only
-        # the parent's current setting decides whether the real lamp lights.
-        dsp_rect = pygame.Rect(self.profile.data["symbols"]["dsp"]["rect"])
-        result.blit(self.base, dsp_rect.topleft, dsp_rect)
-        if frame.indicators.get("dsp", False):
-            sprite, xy = self.symbols["dsp"]
-            result.blit(sprite, xy, special_flags=pygame.BLEND_RGB_MAX)
+        # Keep these lamps tied to the live state over recordings and overlays.
+        for name in ("dsp", "att"):
+            sprite, xy = self.symbols[name]
+            result.blit(self.base, xy, pygame.Rect(xy, sprite.get_size()))
+            if frame.indicators.get(name, False):
+                result.blit(sprite, xy, special_flags=pygame.BLEND_RGB_MAX)
         if calibration:
             for row, col, x, y, w, h in self.profile.cells:
                 pygame.draw.rect(result, (96, 112, 158), (x + 9, y + 8, w - 18, h - 16), 1)

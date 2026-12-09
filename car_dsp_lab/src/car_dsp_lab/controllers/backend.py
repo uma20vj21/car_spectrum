@@ -82,8 +82,9 @@ def serve(capture=True):
             if now >= next_spectrum:
                 period = packet_period(controller.display.spectrum_response)
                 next_spectrum = max(next_spectrum + period, now + period * 0.5)
-                controller.sync_embedded()
-                emit({"event": "spectrum", **controller.spectrum_frame()})
+                spectrum = controller.spectrum_frame()
+                controller.sync_embedded(spectrum)
+                emit({"event": "spectrum", **spectrum})
             if controller.version != last_revision or now - state_time > 0.5:
                 last_revision, state_time = controller.version, now
                 emit({"event": "state", "state": controller.state()})

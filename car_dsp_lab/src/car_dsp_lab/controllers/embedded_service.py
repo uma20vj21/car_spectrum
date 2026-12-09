@@ -20,7 +20,7 @@ class EmbeddedService:
     """One child for the selected deck, with latest-only parent updates."""
 
     def __init__(self):
-        """Delay process startup until a non-770 image is selected."""
+        """Delay process startup until a Pygame image is selected."""
         self.process = None
         self.pending = queue.Queue(maxsize=1)
         self.status = {}
@@ -74,7 +74,7 @@ class EmbeddedService:
         self.writer.start()
         self.reader.start()
 
-    def publish(self, state, pcm, rate):
+    def publish(self, state, pcm=None, rate=None):
         """Enqueue one immutable snapshot; discard a superseded unsent update."""
         if self.process is None or self.process.poll() is not None:
             return
@@ -83,9 +83,10 @@ class EmbeddedService:
             "model": self.model,
             "epoch": self.generation,
             "token": self.token,
-            "pcm_rate": rate,
             "play_opening": self.play_opening,
         }
+        if pcm is not None:
+            value["pcm_rate"] = rate
         item = value, pcm
         try:
             self.pending.put_nowait(item)
@@ -108,9 +109,10 @@ class EmbeddedService:
                 if item is None:
                     break
                 state, pcm = item
-                state["pcm"] = base64.b64encode(pcm.astype("<f4", copy=False).tobytes()).decode(
-                    "ascii"
-                )
+                if pcm is not None:
+                    state["pcm"] = base64.b64encode(
+                        pcm.astype("<f4", copy=False).tobytes()
+                    ).decode("ascii")
                 process.stdin.write(
                     (json.dumps(state, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
                 )

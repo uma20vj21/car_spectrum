@@ -139,6 +139,7 @@ class State910:
     eq_band: int = 4
     eq_levels: list = field(default_factory=lambda: [0] * 9)
     dsp_enabled: bool = False
+    attenuated: bool = False
 
     @property
     def page(self):

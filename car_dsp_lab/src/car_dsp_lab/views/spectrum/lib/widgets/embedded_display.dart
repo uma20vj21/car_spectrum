@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../controllers/embedded_frames.dart';
+import '../models/deck_image.dart';
 
 /// Device artwork only; the containing deck continues to own every button.
 class EmbeddedDisplay extends StatefulWidget {
@@ -34,9 +35,11 @@ class _EmbeddedDisplayState extends State<EmbeddedDisplay> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
       _frames.setVisible(ModalRoute.of(context)?.isCurrent ?? true);
-      final source = widget.state['model'] == 'dpx910'
-          ? const Size(1839, 855)
-          : const Size(1774, 887);
+      final source = switch (widget.state['model']) {
+        'dpx910' => const Size(1839, 855),
+        DeckImage.pygame770 => const Size(960, 480),
+        _ => const Size(1774, 887),
+      };
       final factor = math.min(
         bounds.maxWidth / source.width,
         bounds.maxHeight / source.height,

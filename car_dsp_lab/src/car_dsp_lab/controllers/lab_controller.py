@@ -20,8 +20,8 @@ from car_dsp_lab.common.paths import PROJECT_ROOT, report_path
 from car_dsp_lab.controllers.embedded_service import EmbeddedService
 from car_dsp_lab.controllers.radio_controller import RadioController
 from car_dsp_lab.models.audio_selection import DSP_CYCLE, AudioSelection
-from car_dsp_lab.models.aux_media import AuxMedia
-from car_dsp_lab.models.display_settings import MODE_LABELS, MODES, DisplaySettings
+from car_dsp_lab.models.aux_media import AuxMedia, clean_title
+from car_dsp_lab.models.display_settings import DPX770_PYGAME, MODE_LABELS, MODES, DisplaySettings
 from car_dsp_lab.models.equalizer import (
     EQ_CYCLE,
     EQ_MODELS,
@@ -57,7 +57,7 @@ class LabController:
         self.display_pcm = DisplayPcm()
         self.monitor.on_block = lambda data: self._display_capture(self.monitor, data)
         self.embedded = EmbeddedService()
-        self.display_context = {"source": "AUX", "provider": "apple"}
+        self.display_context = {"source": "AUX", "provider": "apple", "receiver": {}}
         self.web_media = AuxMedia()
         self.spectrum = Spectrum(bands=9, size=4096, mirrored=False, paired=True)
         self.media = MediaMonitor()
@@ -220,11 +220,21 @@ class LabController:
         raw = value.get("media", {})
         if not isinstance(raw, dict):
             raise TypeError("曲情報が不正です。")
-        age = raw.get("sample_age_ms", 0) if isinstance(raw, dict) else 0
+        receiver = value.get("receiver", {})
+        if not isinstance(receiver, dict):
+            raise TypeError("表示用の曲情報が不正です。")
+        age = raw.get("sample_age_ms", 0)
         age = min(100000, max(0, age)) / 1000 if type(age) in (float, int) and math.isfinite(age) else 4
         self.web_media = AuxMedia.read(raw if raw.get("web") is True else {}, now,
                                        owner="web:" + provider, sampled_at=max(0, now - age))
-        self.display_context = {"source": source, "provider": provider}
+        self.display_context = {
+            "source": source,
+            "provider": provider,
+            "receiver": {
+                name: clean_title(receiver.get(name))
+                for name in ("source_label", "radio_title", "radio_status", "notice")
+            },
+        }
         self.media.prefer(provider)
 
     def _display_capture(self, owner, data):
@@ -234,8 +244,8 @@ class LabController:
         rate = owner.endpoint.rate if owner.endpoint is not None else 48000
         self.display_pcm.push(data, rate)
 
-    def sync_embedded(self):
-        """Publish bounded PCM and controls outside both audio capture callbacks."""
+    def sync_embedded(self, spectrum=None):
+        """Publish display input and controls outside both audio capture callbacks."""
         self.embedded.select(self.display.model, on_start=self.display.opening_on_start,
                              on_switch=self.display.opening_on_switch)
         if self.display.model == "dpx770":
@@ -253,19 +263,37 @@ class LabController:
                 "position": self.player.position / 48000, "duration": self.duration,
                 "timeline_available": True,
             }, now, owner="file")
+        packet = {
+            "display": asdict(self.display),
+            "media": media.wire(),
+            "source": self.display_context["source"],
+        }
+        dsp_enabled = self.selection.dsp_enabled and not self.reference
+        if self.display.model == DPX770_PYGAME:
+            frame = self.spectrum_frame() if spectrum is None else spectrum
+            packet["levels"] = frame["levels"]
+            packet["receiver"] = {
+                **self.display_context["receiver"],
+                "position": self.settings.position,
+                "attenuated": native.get("att") is True,
+                "dsp_active": dsp_enabled and (self.live is not None or self.player.playing),
+                "eq_active": self.settings.eq_mode != "Flat",
+            }
+            self.embedded.publish(packet)
+            return
         bands = EQ_MODELS[self.settings.eq_model].bands
         gains = np.interp(np.log((60, 120, 250, 500, 1000, 2000, 4000, 8000, 16000)),
                           np.log(bands), self.settings.eq_gains).tolist()
-        parent = {
-            "dsp_enabled": self.selection.dsp_enabled and not self.reference,
+        packet["parent"] = {
+            "dsp_enabled": dsp_enabled,
             "sound_field": self.settings.preset_key,
             "eq": {"name": self.settings.eq_mode, "gains": gains,
                    "enabled": self.selection.eq_active(self.settings) and not self.reference},
         }
+        packet["attenuated"] = native.get("att") is True
+        packet["volume_feedback"] = native.get("volume_feedback")
         pcm, rate = self.display_pcm.snapshot()
-        self.embedded.publish({"display": asdict(self.display), "parent": parent,
-                               "media": media.wire(), "source": self.display_context["source"],
-                               "volume_feedback": native.get("volume_feedback")}, pcm, rate)
+        self.embedded.publish(packet, pcm, rate)
 
     def notice(self, text):
         self.display_notice = {"serial": self.display_notice["serial"] + 1, "text": text}

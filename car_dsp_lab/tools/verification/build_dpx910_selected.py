@@ -17,6 +17,7 @@ SOURCE = PROJECT_ROOT / "docs/reference/dpx910/selected_skin/selected.png"
 
 # These rectangles describe independent lamps, not replacement typography.
 LAMPS = {
+    "att": [24, 690, 109, 48],
     "dsp": [215, 730, 162, 101],
     "tuner": [1622, 683, 197, 140],
     "source": [379, 742, 104, 83],

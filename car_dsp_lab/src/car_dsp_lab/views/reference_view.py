@@ -4,6 +4,7 @@ import logging
 
 import numpy as np
 import pygame
+from scipy.ndimage import gaussian_filter
 
 from car_dsp_lab.models.dpx9000 import SOUND_FIELDS
 from car_dsp_lab.views.character_panel import CharacterPanel
@@ -52,6 +53,8 @@ class ReferenceRenderer:
         self.cd_roi = pygame.Rect(158, 215, 76, 48)
         self.cd_off = self.photo.subsurface(self.cd_roi).copy()
         self.cd_off.fill((30, 30, 30), special_flags=pygame.BLEND_RGB_MULT)
+        self.att_roi = pygame.Rect(54, 332, 90, 36)
+        self.att_off, self.att_on = self._att_lamp()
         self.opening_trim = OpeningTrim()
         self.seam_alpha = np.rint(
             feather_mask(self.roi.size, config.appearance.seam_feather_px) * 255
@@ -76,6 +79,27 @@ class ReferenceRenderer:
             self.upper_fade = pygame.surfarray.make_surface(
                 np.rint(upper_fade[..., None] * np.full(3, 255)).astype(np.uint8)
             )
+
+    def _att_lamp(self):
+        """Draw the fixed ATT letters in the space directly above the disc icon."""
+        mask = pygame.Surface(self.att_roi.size, depth=32)
+        pygame.draw.polygon(
+            mask,
+            "white",
+            ((8, 29), (17, 7), (23, 7), (32, 29), (26, 29), (24, 24), (16, 24), (14, 29)),
+        )
+        pygame.draw.polygon(mask, "black", ((20, 13), (23, 20), (17, 20)))
+        for x in (35, 60):
+            pygame.draw.rect(mask, "white", (x, 7, 21, 5))
+            pygame.draw.rect(mask, "white", (x + 8, 12, 5, 18))
+        strokes = pygame.surfarray.array3d(mask)[..., 0].astype(float) / 255
+        off = strokes[..., None] * (42, 51, 69)
+        halo = gaussian_filter(strokes, 1.3)
+        on = strokes[..., None] * (255, 48, 29) + halo[..., None] * (74, 12, 7)
+        return (
+            pygame.surfarray.make_surface(off.astype(np.uint8)),
+            pygame.surfarray.make_surface(np.clip(on, 0, 255).astype(np.uint8)),
+        )
 
     def _center_canvas(self, heights, calibration, frame_step, visual=None):
         c = self.config
@@ -140,6 +164,8 @@ class ReferenceRenderer:
             surface.blit(self.cd_off, self.cd_roi)
         if visual.dsp_enabled is False:
             surface.blit(self.dsp_off, self.dsp_roi)
+        lamp = self.att_on if visual.attenuated else self.att_off
+        surface.blit(lamp, self.att_roi, special_flags=pygame.BLEND_RGB_MAX)
         if visual.opening_lights is not None:
             self.opening_trim.draw(surface, visual.opening_lights)
         return surface
@@ -265,7 +291,14 @@ class ReferenceRenderer:
         destination = fit_rect(self.background.get_size(), viewport)
         lights = visual.opening_lights
         trim = (lights.walls, lights.marks) if lights is not None else None
-        geometry = (tuple(viewport), tuple(destination), visual.dsp_enabled, visual.source, trim)
+        geometry = (
+            tuple(viewport),
+            tuple(destination),
+            visual.dsp_enabled,
+            visual.attenuated,
+            visual.source,
+            trim,
+        )
         if geometry != self._fit_static_key:
             base = self._fixed_canvas(visual)
             background = pygame.Surface(viewport)

@@ -543,7 +543,7 @@ class Display9000:
 
     def _text_brightness(self, info):
         """Light new labels once while allowing clocks and scroll offsets to advance."""
-        if info.kind in ("empty", "characters", "volume"):
+        if info.kind in ("empty", "characters", "volume", "notice"):
             self.text_content = None
             return 255
         content = (info.kind, info.source, info.text, info.track, info.badge)
@@ -593,7 +593,7 @@ class Display9000:
 
     def tick(self, elapsed, heights, frame_step, targets, *, surface=None, atlas_targets=None,
              atlas_motion_targets=None, dragon_targets=None, peak_hold_targets=None,
-             white_bar_heights=None, white_bar_quiet_s=None):
+             white_bar_heights=None, white_bar_quiet_s=None, display_notice=""):
         """Resolve precedence and held source frames at one monotonic timestamp."""
         s = self.state
         self.last_elapsed, self.elapsed = self.elapsed, float(elapsed)
@@ -743,6 +743,9 @@ class Display9000:
             info = Info9000("volume", "Volume", value=f"{s.volume:02d}")
             upper = lighting = None
             effect = "volume"
+        if display_notice:
+            info = Info9000("notice", display_notice)
+            upper = None
         if red is None:
             red, white = self.patterns.render(s, self.elapsed, heights, frame_step, targets)
         else:
@@ -769,6 +772,7 @@ class Display9000:
             source=s.source,
             opening_lights=lighting,
             text_brightness=self._text_brightness(info),
+            attenuated=s.attenuated,
         )
         return self.frame
 

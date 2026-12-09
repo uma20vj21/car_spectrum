@@ -87,17 +87,10 @@ class _VfdScreenState extends State<VfdScreen> with TickerProviderStateMixin {
       }
     });
     if (Platform.isWindows && _lab.startBackend) {
-      _displayContext = Timer.periodic(const Duration(milliseconds: 500), (_) {
-        if (!mounted || _closing || !_lab.ready) return;
-        final native = _lab.state['media'] as Map? ?? {};
-        unawaited(
-          _lab.command('display_context', {
-            'source': _sources.isRadio ? 'TUNER' : 'AUX',
-            'provider': _sources.provider.name,
-            'media': _music.media(native),
-          }),
-        );
-      });
+      _displayContext = Timer.periodic(
+        const Duration(milliseconds: 500),
+        (_) => _sendDisplayContext(),
+      );
     }
     _window.setMethodCallHandler((call) async {
       if (call.method == 'closing') await _closeWindow();
@@ -140,6 +133,7 @@ class _VfdScreenState extends State<VfdScreen> with TickerProviderStateMixin {
           play: model == 'dpx770' && display[openingKey] != false,
         );
         _lastImageModel = model;
+        if (model == DeckImage.pygame770) _sendDisplayContext();
       }
       final frame = _analyzer.frame;
       frame.redEnabled = display['red_enabled'] != false;
@@ -192,6 +186,42 @@ class _VfdScreenState extends State<VfdScreen> with TickerProviderStateMixin {
 
   void _headerChanged() {
     if (mounted) setState(() {});
+    if (_lab.state['display']?['model'] == DeckImage.pygame770) {
+      _sendDisplayContext();
+    }
+  }
+
+  String get _radioTitle => _sources.reception == 'antenna'
+      ? 'NO TUNER'
+      : _sources.station?.name ?? 'SELECT STATION';
+
+  String get _radioStatus => _sources.reception == 'antenna'
+      ? ''
+      : '${_sources.radioService.label} / ${_sources.playbackLabel}';
+
+  String _sourceLabel(Map<String, dynamic> transport) =>
+      _lab.state['source'] != 'pc'
+      ? MediaText.source({..._lab.state, 'media': transport})
+      : _sources.label;
+
+  void _sendDisplayContext() {
+    if (_displayContext == null || !mounted || _closing || !_lab.ready) return;
+    final native = _lab.state['media'] as Map? ?? {};
+    final preview = _lab.state['display']?['model'] == DeckImage.pygame770;
+    unawaited(
+      _lab.command('display_context', {
+        'source': _sources.isRadio ? 'TUNER' : 'AUX',
+        'provider': _sources.provider.name,
+        'media': _music.media(native),
+        if (preview)
+          'receiver': {
+            'source_label': _sourceLabel(_sources.media(native)),
+            if (_sources.isRadio) 'radio_title': _radioTitle,
+            if (_sources.isRadio) 'radio_status': _radioStatus,
+            'notice': _header.volumeText,
+          },
+      }),
+    );
   }
 
   void _musicChanged() {
@@ -352,14 +382,16 @@ class _VfdScreenState extends State<VfdScreen> with TickerProviderStateMixin {
             .where((m) => m.name == _lab.state['display']?['mode'])
             .firstOrNull ??
         SpeAnaMode.peakHold;
-    _analyzer.frame.sourceLabel = _lab.state['source'] != 'pc'
-        ? MediaText.source({..._lab.state, 'media': transport})
-        : _sources.label;
+    _analyzer.frame.sourceLabel = _sourceLabel(transport);
     final clockMode = topMode == 'clock';
+    final currentEmbedded = _lab.state['embedded_display'] as Map? ?? {};
+    final embeddedState = currentEmbedded['model'] == imageModel
+        ? currentEmbedded
+        : const <String, dynamic>{};
     final embedded =
         Platform.isWindows &&
-        _lab.state['embedded_display']?['error'] == null &&
-        const ['dpx9000', 'dpx910'].contains(_lab.state['display']?['model']);
+        embeddedState['error'] == null &&
+        DeckImage.embeddedModels.contains(imageModel);
     final preparingImage =
         Platform.isWindows &&
         _lab.startBackend &&
@@ -410,12 +442,10 @@ class _VfdScreenState extends State<VfdScreen> with TickerProviderStateMixin {
                             )
                           : embedded
                           ? EmbeddedDisplay(
-                              state:
-                                  _lab.state['embedded_display'] as Map? ?? {},
+                              state: embeddedState,
                               onFailure: () => unawaited(
                                 _lab.command('display_failed', {
-                                  'epoch':
-                                      _lab.state['embedded_display']?['epoch'],
+                                  'epoch': embeddedState['epoch'],
                                   'model': imageModel,
                                 }),
                               ),
@@ -425,10 +455,7 @@ class _VfdScreenState extends State<VfdScreen> with TickerProviderStateMixin {
                               topText: clockMode
                                   ? MediaText.displayClock(DateTime.now())
                                   : _sources.isRadio
-                                  ? (_sources.reception == 'antenna'
-                                        ? 'NO TUNER'
-                                        : _sources.station?.name ??
-                                              'SELECT STATION')
+                                  ? _radioTitle
                                   : media.line(
                                       showArtist:
                                           _lab.state['display']?['show_artist'] !=
@@ -438,9 +465,7 @@ class _VfdScreenState extends State<VfdScreen> with TickerProviderStateMixin {
                               timeText: clockMode
                                   ? ''
                                   : _sources.isRadio
-                                  ? (_sources.reception == 'antenna'
-                                        ? ''
-                                        : '${_sources.radioService.label} / ${_sources.playbackLabel}')
+                                  ? _radioStatus
                                   : media.time,
                               scrollAlways:
                                   !clockMode &&

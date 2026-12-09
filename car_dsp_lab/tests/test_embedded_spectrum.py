@@ -290,7 +290,7 @@ class DisplayTests(unittest.TestCase):
         self.assertEqual(display.effect_started, started)
         self.assertEqual(display.aux_started, title_started)
 
-    def test_9000_volume_feedback_applies_once_and_ignores_stale_or_att_updates(self):
+    def test_9000_att_notice_covers_the_title_without_restarting_volume_feedback(self):
         packet = self.packet("dpx9000")
         engine = EmbeddedEngine(packet)
         controller = engine.controller
@@ -326,16 +326,48 @@ class DisplayTests(unittest.TestCase):
         self.assertLess(down.white.sum(), up.white.sum())
         self.assertEqual(len(display.volume_pulses), 2)
 
+        packet["attenuated"] = True
         packet["volume_feedback"] = {
             "serial": 5, "volume": 0.2, "action": "att", "confirmed_at": now[0],
+            "text": "ATT ON",
         }
+        att = apply_and_render()
+        self.assertEqual((att.info.text, att.effect), ("ATT ON", "volume"))
+        self.assertEqual(len(display.volume_pulses), 2)
+        now[0] = origin + 3.5
         self.assertEqual(apply_and_render().info.value, "19")
         now[0] = origin + 5.5
-        self.assertEqual(apply_and_render().info.kind, "aux")
+        restored = apply_and_render()
+        self.assertEqual(restored.info.kind, "aux")
+        self.assertTrue(restored.attenuated)
+        packet["attenuated"] = False
         packet["volume_feedback"] = {
             "serial": 6, "volume": 0.55, "action": "volume_down", "confirmed_at": origin,
         }
-        self.assertEqual(apply_and_render().info.kind, "aux")
+        restored = apply_and_render()
+        self.assertEqual(restored.info.kind, "aux")
+        self.assertFalse(restored.attenuated)
+
+    def test_9000_att_lamp_invalidates_the_fitted_cache_in_its_own_region(self):
+        engine = EmbeddedEngine(self.packet("dpx9000"))
+        renderer = engine.renderer
+        size = renderer.background.get_size()
+        engine.render(size)
+        frame = engine.controller.visual
+        heights = engine.controller.analyzer.heights
+
+        def pixels(attenuated):
+            fitted = renderer.fitted(heights, size, visual=replace(frame, attenuated=attenuated))
+            return pygame.surfarray.array3d(fitted)
+
+        off, on = pixels(False), pixels(True)
+        x, y, w, h = renderer.att_roi
+        self.assertLess(off[x : x + w, y : y + h, 0].max(), 100)
+        self.assertGreater(on[x : x + w, y : y + h, 0].max(), 200)
+        changed = np.any(on != off, axis=2)
+        changed[x : x + w, y : y + h] = False
+        self.assertFalse(changed.any())
+        np.testing.assert_array_equal(pixels(False), off)
 
     def test_9000_opening_clock_starts_after_initial_pcm_conversion(self):
         packet = self.packet("dpx9000", play_opening=True, pcm_rate=44100)

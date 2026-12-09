@@ -169,10 +169,12 @@ class Controller910:
             action, now, hold_s, self.profile.approx["volume_display_s"]
         )
 
-    def info(self, now):
+    def info(self, now, display_notice=""):
         s = self.state
         was_aux_visible = self.aux_visible
         self.aux_visible = False
+        if display_notice:
+            return display_notice, self.text.render(display_notice, auto=False)
         tuner = False
         volume = playback = False
         clock_time = None
@@ -238,15 +240,16 @@ class Controller910:
         )
         return text, pixels
 
-    def tick(self):
+    def tick(self, *, display_notice=""):
         now = self.clock()
         dt = max(0, now - self.last_time)
         self.last_time = now
         self.state.advance(dt, now, self.profile.approx["demo_dwell_s"])
+        lamps = {"dsp": self.state.dsp_enabled, "att": self.state.attenuated}
         if self.display_paused and self.frame is not None:
-            if self.frame.indicators["dsp"] != self.state.dsp_enabled:
+            if any(self.frame.indicators.get(name) != lit for name, lit in lamps.items()):
                 self.frame = replace(
-                    self.frame, indicators={**self.frame.indicators, "dsp": self.state.dsp_enabled}
+                    self.frame, indicators={**self.frame.indicators, **lamps}
                 )
             return self.frame
         mode = self.state.analyzer_mode
@@ -270,7 +273,7 @@ class Controller910:
         else:
             cells = np.zeros((26, 18))
             observed_index = self.observed.index(now - self.provider_started)
-        text, pixels = self.info(now)
+        text, pixels = self.info(now, display_notice)
         count = round(17 * (1 - self.state.panel_position))
         left = (
             np.arange(17) < count
@@ -283,7 +286,7 @@ class Controller910:
             else np.array(self.state.side_right_override, bool)
         )
         indicators = {
-            "dsp": self.state.dsp_enabled,
+            **lamps,
             "loudness": True,
             "repeat": True,
             "scan": True,

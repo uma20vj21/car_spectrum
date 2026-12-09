@@ -101,6 +101,7 @@ class State9000:
     dsp_scene: str = ""
     volume: int = 22
     memories: dict = field(default_factory=dict)
+    attenuated: bool = False
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,7 @@ class Visual9000:
     source: str = ""
     opening_lights: OpeningLights | None = None
     text_brightness: int = 255
+    attenuated: bool = False
 
     @property
     def key(self):
@@ -127,6 +129,7 @@ class Visual9000:
             self.effect,
             self.legacy_bars,
             self.dsp_enabled,
+            self.attenuated,
             self.source,
             self.opening_lights,
             self.text_brightness,

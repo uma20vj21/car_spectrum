@@ -121,7 +121,7 @@ class ReferenceController:
         )
         LOGGER.info("Reference input=%s; audio=%s", mode, not self.output.no_audio)
 
-    def tick(self):
+    def tick(self, *, display_notice=""):
         now = self.clock()
         dt, self.last_time = now - self.last_time, now
         if self.paused:
@@ -166,6 +166,7 @@ class ReferenceController:
             atlas_targets=self.analyzer.atlas_target,
             atlas_motion_targets=self.analyzer.atlas_motion_target,
             dragon_targets=self.analyzer.dragon_target,
+            display_notice=display_notice,
         )
         return heights
 

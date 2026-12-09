@@ -69,20 +69,22 @@ class Canvas910Tests(unittest.TestCase):
             delta[x - 3 : x + w + 3, y - 3 : y + h + 3] = False
             self.assertFalse(delta.any(), (row, col))
 
-    def test_dsp_off_removes_source_lamp_while_paused_and_overlaid(self):
-        """The reference image must never force the user's actual DSP state ON."""
-        x, y, w, h = self.data["lamps"]["dsp"]
-        for overlay in (False, True):
-            self.c.set_dsp_enabled(True)
-            on = self.pixels(overlay=overlay)
-            self.c.display_paused = True
-            self.c.set_dsp_enabled(False)
-            off = self.pixels(overlay=overlay)
-            self.assertGreater(on[x : x + w, y : y + h, 1].max(), 180)
-            self.assertLess(off[x : x + w, y : y + h, 1].max(), 30)
-            changed = np.any(on != off, axis=2)
-            changed[x : x + w, y : y + h] = False
-            self.assertFalse(changed.any())
+    def test_dsp_and_att_lamps_change_independently_while_paused_and_overlaid(self):
+        """Only the lamp attached to the live setting should change its pixels."""
+        for name, state_attr, off_limit in (("dsp", "dsp_enabled", 30), ("att", "attenuated", 90)):
+            x, y, w, h = self.data["lamps"][name]
+            for overlay in (False, True):
+                with self.subTest(lamp=name, overlay=overlay):
+                    setattr(self.c.state, state_attr, True)
+                    on = self.pixels(overlay=overlay)
+                    self.c.display_paused = True
+                    setattr(self.c.state, state_attr, False)
+                    off = self.pixels(overlay=overlay)
+                    self.assertGreater(on[x : x + w, y : y + h, 1].max(), 180)
+                    self.assertLess(off[x : x + w, y : y + h, 1].max(), off_limit)
+                    changed = np.any(on != off, axis=2)
+                    changed[x : x + w, y : y + h] = False
+                    self.assertFalse(changed.any())
 
     def test_each_side_can_go_dark_without_darkening_the_other(self):
         """Outer bar glow must not remain lit when its independent state is OFF."""

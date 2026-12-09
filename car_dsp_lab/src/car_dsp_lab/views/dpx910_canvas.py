@@ -9,6 +9,15 @@ import pygame
 from scipy.ndimage import gaussian_filter
 
 
+def att_lamp(image, *, low, full):
+    """Light the existing ATT strokes and retain the surrounding off pixels."""
+    pixels = pygame.surfarray.array3d(image)
+    strength = np.clip((pixels[..., 1].astype(float) - low) / (full - low), 0, 1)
+    strength = np.clip(strength + 0.2 * gaussian_filter(strength, 1.2), 0, 1)
+    light = np.rint(strength[..., None] * (255, 211, 44))
+    return pygame.surfarray.make_surface(np.maximum(pixels, light).astype(np.uint8))
+
+
 class Canvas910:
     """Keep selected-image pixels independent of the live text and lamp state."""
 
@@ -40,7 +49,7 @@ class Canvas910:
         self.base.blit(grid, data["info_rect"][:2])
         self.lamps = {}
         for name, rect in data["lamps"].items():
-            self.lamps[name] = self._lamp(rect)
+            self.lamps[name] = self._lamp(rect, starts_unlit=name == "att")
         self.sides = {
             side: [self._lamp(rect) for rect in rectangles]
             for side, rectangles in data["sides"].items()
@@ -65,12 +74,14 @@ class Canvas910:
             data["sha256"],
         )
 
-    def _lamp(self, rect):
-        """Store original ON pixels and a dim unlit surface at the same position."""
+    def _lamp(self, rect, *, starts_unlit=False):
+        """Store the ON artwork and keep the matching off artwork in the base."""
         rect = pygame.Rect(rect)
         if not self.source.get_rect().contains(rect):
             raise ValueError("選択画像の点灯座標が画像の外側です。")
         original = self.source.subsurface(rect).copy()
+        if starts_unlit:
+            return att_lamp(original, low=12, full=72), rect
         off = original.copy()
         off.fill((20, 20, 20), special_flags=pygame.BLEND_RGB_MULT)
         self.base.blit(off, rect)
@@ -102,11 +113,16 @@ class Canvas910:
             target = rectangle(rect)
             return source.subsurface(target).copy(), target
 
+        lamps = {name: fixed(piece) for name, piece in self.lamps.items() if name != "att"}
+        if "att" in self.lamps:
+            image, rect = self.lamps["att"]
+            target = rectangle(rect)
+            lamps["att"] = pygame.transform.smoothscale(image, target.size), target
         prepared = {
             "base": base,
             "reference": source,
             "info_rect": rectangle(self.data["info_rect"]),
-            "lamps": {name: fixed(piece) for name, piece in self.lamps.items()},
+            "lamps": lamps,
             "sides": {
                 side: [fixed(piece) for piece in pieces] for side, pieces in self.sides.items()
             },
@@ -141,11 +157,13 @@ class Canvas910:
         if overlay:
             ref = parts["reference"].copy()
             ref.set_alpha(110)
-            # The comparison must not switch the real DSP lamp back on.
-            dsp = parts["lamps"]["dsp"][1]
-            live_dsp = output.subsurface(dsp).copy()
+            live_lamps = [
+                (output.subsurface(rect).copy(), rect)
+                for name, (_image, rect) in parts["lamps"].items()
+                if name in ("dsp", "att")
+            ]
             output.blit(ref, (0, 0))
-            output.blit(live_dsp, dsp)
+            output.blits(live_lamps, doreturn=False)
         if calibration:
             for _row, _col, _image, rect in parts["cells"]:
                 pygame.draw.rect(output, (96, 112, 158), rect, 1)

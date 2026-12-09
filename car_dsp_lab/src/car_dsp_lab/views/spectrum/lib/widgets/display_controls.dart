@@ -28,7 +28,7 @@ class DisplayControls extends StatelessWidget {
     final display = lab.state['display'] as Map? ?? {};
     final enabled = lab.ready && !lab.waiting;
     final model = display['model'] as String? ?? 'dpx770';
-    final legacy = model == 'dpx770';
+    final is770 = model == 'dpx770' || model == DeckImage.pygame770;
     final topKey = DeckImage.topKey(model);
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -119,7 +119,7 @@ class DisplayControls extends StatelessWidget {
                 : null,
           ),
         ],
-        if (legacy) ...[
+        if (is770) ...[
           const SizedBox(height: 20),
           DropdownButtonFormField<String>(
             key: ValueKey('scroll-${display['scroll_mode']}'),
@@ -169,7 +169,7 @@ class DisplayControls extends StatelessWidget {
                 child: const Text('切替'),
               ),
             ),
-        if (legacy)
+        if (is770)
           for (final white in [false, true])
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
@@ -206,7 +206,7 @@ class DisplayControls extends StatelessWidget {
           value: display['dimmed'] == true,
           onChanged: enabled ? (v) => change({'dimmed': v}) : null,
         ),
-        if (legacy)
+        if (is770)
           SwitchListTile(
             title: const Text('赤のアクセント'),
             value: display['red_enabled'] != false,

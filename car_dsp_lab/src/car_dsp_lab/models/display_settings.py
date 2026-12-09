@@ -15,7 +15,8 @@ MODES = (
 MODE_LABELS = dict(
     zip(MODES, ("Cross Wave", "Blue Curtain", "Peak Hold", "Boomerang", "Plasma", "User"))
 )
-MODELS = ("dpx770", "dpx9000", "dpx910")
+DPX770_PYGAME = "dpx770_pygame"
+MODELS = ("dpx770", DPX770_PYGAME, "dpx9000", "dpx910")
 
 
 @dataclass(frozen=True)

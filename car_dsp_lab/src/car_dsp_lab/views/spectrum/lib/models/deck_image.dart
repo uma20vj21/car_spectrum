@@ -1,10 +1,13 @@
 /// Display identities only; selecting an image never selects an audio EQ model.
 abstract final class DeckImage {
+  static const pygame770 = 'dpx770_pygame';
   static const names = {
     'dpx770': 'DPX-770MD',
+    pygame770: 'DPX-770MD(仮)',
     'dpx9000': 'DPX-9000MJ',
     'dpx910': 'DPX-910MD',
   };
+  static const embeddedModels = {pygame770, 'dpx9000', 'dpx910'};
   static const modes9000 = [
     'Atlas',
     'Peak Hold',

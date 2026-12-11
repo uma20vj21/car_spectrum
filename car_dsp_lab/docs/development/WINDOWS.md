@@ -19,17 +19,17 @@ UIはsrc/car_dsp_lab/views/spectrum、DSPはPythonのprocessingとnativeを編�
 現在位置に依存しないコマンド:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\34gtr\OneDrive\ドキュメント\Myproj\car_dsp_lab\scripts\windows\build_windows.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\34gtr\OneDrive\ドキュメント\Myproj\build_windows.ps1"
 ```
 
-音声DLL、メディアブリッジ、UIをビルドしてbin/windowsへ配置する。使用中の実行ファイルを更新する際は、先にアプリを通常の終了操作で閉じる。
+リポジトリ直下の `build_windows.ps1` は `car_dsp_lab/scripts/windows/build_windows.ps1` を呼び出す。音声DLL、メディアブリッジ、UIをビルドしてbin/windowsへ配置する。使用中の実行ファイルを更新する際は、先にアプリを通常の終了操作で閉じる。
 
 ### 画面だけを更新する
 
 `run_windows.vbs` は `bin/windows/` にあるビルド済みの画面を起動する。Gitで `DPX-770MD(仮)` を含む変更を取り込んだあと、起動に使うリポジトリの直下で次を一度実行する。
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\car_dsp_lab\scripts\windows\build_windows.ps1 -FrontendOnly -SkipTests
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build_windows.ps1 -FrontendOnly -SkipTests
 ```
 
 ビルド完了後に同じフォルダーの `run_windows.vbs` を開き、機器／設定 → スペアナ／表示 → スペアナイメージ変更で `DPX-770MD(仮)` を選ぶ。

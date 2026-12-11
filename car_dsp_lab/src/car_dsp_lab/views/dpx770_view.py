@@ -1,194 +1,171 @@
-"""Draw an original crosslight display in the existing Pygame receiver surface."""
+"""Render the photographed DPX-770MD glass and address its individual phosphors."""
 
 from collections import OrderedDict
-from math import pi, sin
 
 import numpy as np
 import pygame
+from scipy.ndimage import gaussian_filter
 
-from car_dsp_lab.processing.dpx770_spectrum import BANDS, FREQUENCIES, SEGMENTS
-from car_dsp_lab.processing.japanese_text import FONT, unicode_coverage
+from car_dsp_lab.models.dpx770 import ASSETS, BLUE_SITES, WHITE_SITES, motion
+from car_dsp_lab.processing.japanese_text import FONT
+from car_dsp_lab.views.dpx770_header import Header770
 
-SIZE = (960, 480)
-_INK = (210, 249, 255)
-_BLUE = (58, 171, 248)
-_CYAN = (71, 211, 210)
-_RED = (251, 104, 113)
-_DARK_CELL = (27, 27, 48)
+SIZE = (960, 464)
+_MINT = (54, 231, 190)
+_RED = (245, 73, 58)
+_CYAN = (54, 168, 237)
+_C_MARK = pygame.Rect(32, 271, 85, 71)
+_CD_MARK = pygame.Rect(200, 128, 123, 38)
+_EYE = pygame.Rect(783, 28, 147, 79)
+_SEAT_BOXES = tuple(pygame.Rect(x, y, 30, 25) for y in (253, 286) for x in (846, 884))
 _SEATS = {
-    "Front": (True, True, False, False),
-    "Front Left": (True, False, False, False),
-    "Front Right": (False, True, False, False),
-    "Rear": (False, False, True, True),
-    "All": (True, True, True, True),
+    "Front": (0, 1),
+    "Front Left": (0,),
+    "Front Right": (1,),
+    "Rear": (2, 3),
+    "All": (0, 1, 2, 3),
 }
-_DOLPHIN = (
-    "...........##.....",
-    "...........###....",
-    ".......#########..",
-    ".....#############",
-    "....###########...",
-    "#######.#####.....",
-    ".####....###......",
-    ".##.......##......",
-)
 
 
-def _point(column, row):
-    """Compress the small steps at the front and narrow the grid into depth."""
-    z = row / SEGMENTS
-    depth = 0.55 * z if z <= 1 / 3 else 0.55 / 3 + 1.225 * (z - 1 / 3)
-    width = 802 - 195 * depth
-    return round(480 + (column / (2 * BANDS) - 0.5) * width), round(426 - 260 * depth)
+def _phosphor(row, column, blue):
+    # Dimensions fitted to the idle glass. The photographed pitch grows
+    # towards the front while each light remains about six pixels tall.
+    pitch = 31.01 + 0.473 * row
+    cx = 473.06 - 0.114 * row + (column - 11.5) * pitch
+    cy = 171.69 + 8.479 * row + (column - 11.5) * 0.095
+    half_width = 9.55 + row * 0.25
+    skew = (-0.114 + (column - 11.5) * 0.473) / 8.479
+    left, top = int(cx - half_width - 10), int(cy - 10)
+    y, x = np.mgrid[top : top + 21, left : int(cx + half_width + 11)]
+    across = abs(x - cx - (y - cy) * skew)
+    height = 4.0 if row >= 25 else 3.6
+    core = (half_width + 0.5 - across).clip(0, 1) * (height - abs(y - cy)).clip(0, 1)
+    core_ink, halo_ink = ((62, 182, 221), (18, 54, 93)) if blue else ((191, 224, 206), (65, 76, 78))
+    rgb = (
+        gaussian_filter(core, 0.88)[..., None] * core_ink
+        + gaussian_filter(core, 3.3)[..., None] * halo_ink
+    )
+    sprite = pygame.surfarray.make_surface(rgb.clip(0, 255).astype("uint8").swapaxes(0, 1))
+    return sprite, (left, top), None, pygame.BLEND_RGB_ADD
+
+
+def _blue_accents(image):
+    """Recolour only the red light in the optional two-colour illumination."""
+    rgb = pygame.surfarray.array3d(image).astype(float)
+    red = np.maximum(0, rgb[..., 0] - np.maximum(rgb[..., 1], rgb[..., 2]))
+    rgb += red[..., None] * (-0.88, 0.52, 0.93)
+    return pygame.surfarray.make_surface(rgb.clip(0, 255).astype("uint8"))
+
+
+def _eye_frames(glass, lamps):
+    """Expose successive outer segments of the photographed concentric indicator."""
+    x, y = np.mgrid[_EYE.left : _EYE.right, _EYE.top : _EYE.bottom]
+    u, v = (x - 854) / 54, (y - 67) / 22
+    radius = np.hypot(u, v)
+    sector = np.rint(np.arctan2(v, u) * 12 / np.pi).astype(int) % 24
+    background = pygame.surfarray.array3d(glass.subsurface(_EYE))
+    ink = pygame.surfarray.array3d(lamps.subsurface(_EYE))
+    frames = []
+    for mask in motion("eye"):
+        outer = np.clip((radius - 0.70) / 0.16, 0, 1) * (0.13 + 0.87 * mask[sector])
+        light = np.where(radius > 1.14, 1.0, outer)
+        rgb = background + ink * light[..., None]
+        frames.append(pygame.surfarray.make_surface(rgb.clip(0, 255).astype("uint8")))
+    return frames
 
 
 class View770:
     def __init__(self):
-        # Keep text surfaces per renderer so selecting another deck releases them.
-        self.font = pygame.font.Font(str(FONT), 16)
-        self.coverage = unicode_coverage(FONT)
-        self.texts = OrderedDict()
-        self._cells = []
-        for column in range(2 * BANDS):
-            left = column + (0.13 if column % 2 == 0 else 0.07)
-            right = column + (0.93 if column % 2 == 0 else 0.87)
-            self._cells.append(
-                [
-                    (
-                        _point(left, row + 0.14),
-                        _point(right, row + 0.14),
-                        _point(right, row + 0.74),
-                        _point(left, row + 0.74),
-                    )
-                    for row in range(SEGMENTS)
-                ]
-            )
-        self._rail = [pygame.Rect(182 + i * 25, 156, 18, 4) for i in range(24)]
-        self.base = pygame.Surface(SIZE)
-        self.base.fill((7, 9, 17))
-        pygame.draw.rect(self.base, (15, 15, 28), (9, 8, 942, 464), border_radius=16)
-        pygame.draw.rect(self.base, (31, 40, 58), (9, 8, 942, 464), width=1, border_radius=16)
-        pygame.draw.line(self.base, (34, 45, 61), (32, 122), (928, 122))
-        for column in self._cells:
-            for cell in column:
-                pygame.draw.polygon(self.base, _DARK_CELL, cell)
-        for cell in self._rail:
-            pygame.draw.rect(self.base, _DARK_CELL, cell)
-        for band, label in enumerate(FREQUENCIES):
-            left, y = _point(band * 2, 0)
-            center, _ = _point(band * 2 + 1, 0)
-            right, _ = _point(band * 2 + 2, 0)
-            pygame.draw.line(self.base, (33, 117, 135), (left + 3, y + 16), (right - 3, y + 16))
-            value = self._text(label, _CYAN)
-            self.base.blit(value, value.get_rect(center=(center, y + 27)))
+        self.header = Header770()
+        self.small_font = pygame.font.Font(str(FONT), 16)
+        self.small_font.bold = True
+        self.labels = OrderedDict()
+        self.glass = pygame.image.load(str(ASSETS / "glass.png"))
+        lamps = pygame.image.load(str(ASSETS / "lamps.png"))
+        self.lamps = (_blue_accents(lamps), lamps)
+        self.eyes = tuple(_eye_frames(self.glass, atlas) for atlas in self.lamps)
+        self.faces = []
+        for atlas in self.lamps:
+            fixed = atlas.copy()
+            for box in (_C_MARK, _CD_MARK, *_SEAT_BOXES):
+                fixed.fill((0, 0, 0), box)
+            face = self.glass.copy()
+            face.blit(fixed, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+            self.faces.append(face)
 
-    def _text(self, text, color, scale=1):
-        text = text[:256]
-        key = text, color, scale
-        if key in self.texts:
-            self.texts.move_to_end(key)
-            return self.texts[key]
-        supported = "".join(char if ord(char) in self.coverage else "_" for char in text)
-        value = self.font.render(supported, False, color)
-        if scale > 1 and value.get_width() > 0:
-            value = pygame.transform.scale(
-                value, (value.get_width() * scale, value.get_height() * scale)
-            )
-        self.texts[key] = value
-        if len(self.texts) > 64:
-            self.texts.popitem(last=False)
-        return value
+        # A frame only blits selected, precomputed emitter sprites.
+        self.sites = []
+        for sites, blue in ((BLUE_SITES, True), (WHITE_SITES, False)):
+            bank = {
+                int(row * sites.shape[1] + col): _phosphor(int(row), int(col), blue)
+                for row, col in zip(*np.nonzero(sites))
+            }
+            self.sites.append(bank)
 
-    def _title(self, panel, frame):
-        source = self._text(frame.source, _CYAN)
-        panel.blit(source, (37, 26))
-        box = pygame.Rect(36, 51, 888, 60)
-        if frame.time_text:
-            clock = self._text(frame.time_text, _BLUE)
-            panel.blit(clock, clock.get_rect(midright=box.midright))
-            box.w -= clock.get_width() + 24
-        if frame.dolphin_age is not None:
-            self._dolphin(panel, box, frame.dolphin_age)
+    def _label(self, panel, text, color, box):
+        if not text:
             return
-        line = self._text(frame.title, _INK, scale=2)
-        if line.get_width() <= box.w and not frame.scroll_always:
-            panel.blit(line, line.get_rect(center=box.center))
-            return
-        y = box.centery - line.get_height() // 2
-        travel = line.get_width() + (box.w if frame.scroll_always else 50)
-        elapsed = max(0, frame.title_age - 0.65) if not frame.scroll_always else frame.title_age
-        offset = int(elapsed * 66) % travel
-        clip = panel.get_clip()
-        panel.set_clip(box)
-        try:
-            panel.blit(line, (box.left - offset, y))
-            panel.blit(line, (box.left + travel - offset, y))
-        finally:
-            panel.set_clip(clip)
-
-    @staticmethod
-    def _dolphin(panel, box, age):
-        elapsed = age % 5.0
-        direction = -1 if int(age / 5.0) % 2 else 1
-        progress = min(1.0, elapsed / 2.65)
-        travel = min(box.w * 0.57, 418)
-        water = box.bottom - 11
-        for x in range(box.left + 10, box.right - 8, 12):
-            shift = int(age * 8) % 7
-            pygame.draw.rect(panel, _BLUE, (x + shift, water, 7, 2))
-        if progress < 1:
-            x = round(box.centerx + (progress - 0.5) * direction * travel)
-            y = water + 2 - round(38 * sin(pi * progress))
-            for row, dots in enumerate(_DOLPHIN):
-                for col, dot in enumerate(dots):
-                    dx = (col - len(dots) // 2) * direction
-                    if dot == "#" and y + row * 3 < water - 2:
-                        pygame.draw.rect(panel, _INK, (x + dx * 3, y + row * 3, 2, 2))
-        for start, side in ((0.0, -1), (2.48, 1)):
-            splash = elapsed - start
-            if not 0 <= splash < 0.75:
-                continue
-            center = round(box.centerx + side * direction * travel * 0.48)
-            for velocity in (-35, -18, 5, 26):
-                x = center + round(velocity * splash)
-                y = water + round(-64 * splash + 86 * splash * splash)
-                pygame.draw.rect(panel, _INK, (x, y - 2, 2, 2))
+        key = text, color, box.size
+        surface = self.labels.get(key)
+        if surface is None:
+            raw = self.small_font.render(text, True, color)
+            ratio = min(1.0, box.w / max(1, raw.get_width()), box.h / raw.get_height())
+            size = (max(1, round(raw.get_width() * ratio)), max(1, round(raw.get_height() * ratio)))
+            ink = pygame.Surface((size[0] + 8, size[1] + 8))
+            ink.blit(pygame.transform.smoothscale(raw, size), (4, 4))
+            surface = pygame.transform.gaussian_blur(ink, 2)
+            surface.blit(ink, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+            self.labels[key] = surface
+            if len(self.labels) > 64:
+                self.labels.popitem(last=False)
+        else:
+            self.labels.move_to_end(key)
+        panel.blit(surface, surface.get_rect(center=box.center), special_flags=pygame.BLEND_RGB_ADD)
 
     def _indicators(self, panel, frame):
-        accent = _RED if frame.red_enabled else _BLUE
-        status = (
-            f"{'DSP' if frame.dsp_enabled else 'DIRECT'}   {'EQ' if frame.eq_enabled else 'FLAT'}"
-        )
-        header = self._text(status, accent)
-        panel.blit(header, header.get_rect(topright=(921, 25)))
-        panel.blit(self._text("ANG", accent), (28, 328))
-        for part in range(7):
-            y = 353 + part * 8
-            pygame.draw.line(panel, _CYAN if part < 4 else accent, (30, y), (61 - part * 4, y), 2)
-        panel.blit(self._text("POSI", accent), (870, 288))
-        active = _SEATS.get(frame.position, _SEATS["All"])
-        for seat, lit in enumerate(active):
-            x, y = 876 + (seat % 2) * 24, 312 + (seat // 2) * 24
-            pygame.draw.rect(panel, _INK if lit else _DARK_CELL, (x, y, 13, 12), 2, border_radius=3)
+        atlas = self.lamps[frame.red_enabled]
+        accent = _RED if frame.red_enabled else _CYAN
+        if frame.playing or frame.tuner:
+            poses = self.eyes[frame.red_enabled]
+            panel.blit(poses[int(frame.display_age * 15) % len(poses)], _EYE)
+        for seat in _SEATS.get(frame.position, _SEATS["All"]):
+            box = _SEAT_BOXES[seat]
+            panel.blit(atlas, box, box, special_flags=pygame.BLEND_RGB_ADD)
+        if frame.tuner:
+            # The antenna replaces the slanted C on the FM photograph.
+            pygame.draw.lines(panel, _MINT, False, [(38, 340), (75, 273), (88, 273)], 3)
+            for i in range(7):
+                pygame.draw.line(
+                    panel, _MINT, (38 + i * 2, 274 + i * 5), (69 - i * 2, 274 + i * 5), 2
+                )
+            self._label(panel, "TUN", _MINT, pygame.Rect(379, 132, 58, 19))
+            pygame.draw.line(panel, accent, (382, 158), (432, 158), 3)
+        else:
+            panel.blit(atlas, _C_MARK, _C_MARK, special_flags=pygame.BLEND_RGB_ADD)
+
+        if frame.source == "CD":
+            panel.blit(atlas, _CD_MARK, _CD_MARK, special_flags=pygame.BLEND_RGB_ADD)
+        elif not frame.tuner or frame.source != "TUNER":
+            self._label(panel, frame.source, _MINT, pygame.Rect(116, 132, 198, 21))
+            if not frame.tuner:
+                pygame.draw.line(panel, accent, (205, 158), (259, 158), 3)
+        self._label(panel, frame.detail, (137, 203, 218), pygame.Rect(473, 133, 270, 20))
+        if frame.dsp_enabled:
+            self._label(panel, "DSP", accent, pygame.Rect(766, 140, 63, 22))
+        if frame.eq_enabled:
+            self._label(panel, "EQ", accent, pygame.Rect(845, 140, 63, 22))
         if frame.attenuated:
-            panel.blit(self._text("ATT", accent), (878, 378))
+            self._label(panel, "ATT", accent, pygame.Rect(851, 328, 64, 26))
 
     def fitted(self, frame, size):
-        panel = self.base.copy()
-        if not frame.blackout:
-            lighting = frame.crosslight
-            for band, row in zip(*np.nonzero(lighting.blue | lighting.white)):
-                white = lighting.white[band, row]
-                color, glow = (_INK, (85, 116, 148)) if white else (_BLUE, (36, 63, 109))
-                for column in (band * 2, band * 2 + 1):
-                    shape = self._cells[column][row]
-                    pygame.draw.lines(panel, glow, True, shape, 2)
-                    pygame.draw.polygon(panel, color, shape)
-            if lighting.back_rail:
-                for cell in self._rail:
-                    pygame.draw.rect(panel, _BLUE, cell)
+        if frame.blackout:
+            panel = self.glass
+        else:
+            panel = self.faces[frame.red_enabled].copy()
+            for bank, mask in zip(self.sites, (frame.crosslight.blue, frame.crosslight.white)):
+                panel.blits([bank[i] for i in np.flatnonzero(mask)], doreturn=False)
             self._indicators(panel, frame)
-            self._title(panel, frame)
+            self.header.paint(panel, frame)
         if size == SIZE:
             return panel
         scale = min(size[0] / SIZE[0], size[1] / SIZE[1])

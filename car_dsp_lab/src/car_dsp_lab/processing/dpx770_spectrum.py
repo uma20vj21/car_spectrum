@@ -1,4 +1,4 @@
-"""Audio-driven blue and white display patterns for the DPX-770MD trial."""
+"""Drive the DPX-770MD's interleaved blue and white phosphors from live bands."""
 
 from dataclasses import dataclass
 from math import exp, pi, sin
@@ -6,27 +6,24 @@ from math import exp, pi, sin
 import numpy as np
 
 from car_dsp_lab.models.display_settings import MODES
+from car_dsp_lab.models.dpx770 import BANDS, BLUE_SITES, COLUMN, ROW, ROWS, WHITE_SITES, motion
 from car_dsp_lab.models.spectrum_response import STANDARD_RESPONSE, envelope_times
 
-FREQUENCIES = ("60", "120", "250", "500", "1k", "2k", "4k", "8k", "16k")
-SEGMENTS = 24
-BANDS = len(FREQUENCIES)
 BLUE_SCAN, WHITE_SCAN = 6, 5
-# The CARTUNE captures show the curtain repeating after 107 frames at 30 fps.
-# The measured 10.6–10.8 s cycle informs the trial's SCAN timing.
 SCAN_SECONDS = 10.7
-CURTAIN_SECONDS = 107 / 30
 OPENING_SECONDS = 2.35
-
-# Use the existing 770MD hold/decay estimates until they can be measured on the unit.
 PEAK_HOLD_SECONDS = 0.35
 PEAK_FALL_PER_SECOND = 0.65
 VISIBLE_LEVEL = 0.008
-_ROWS = np.arange(SEGMENTS)[None, :]
-_DEPTH = (_ROWS + 0.5) / SEGMENTS
-_BAND = np.arange(BANDS)[:, None]
-_CENTER = abs(_BAND - (BANDS - 1) / 2)
-_EMPTY = np.zeros((BANDS, SEGMENTS), dtype=bool)
+
+# Three wing columns on either side of the main nine band pairs.
+_PAIR = (COLUMN - 3) // 2
+_BAND = np.clip(_PAIR[0], 0, BANDS - 1)
+_X = (COLUMN - 3.5) / 2
+_DEPTH = (ROWS - 0.5 - ROW) / ROWS
+_BLUE_STEP = np.cumsum(BLUE_SITES[::-1], axis=0)[::-1]
+_BLUE_COUNT = BLUE_SITES.sum(axis=0)
+_EMPTY = np.zeros_like(BLUE_SITES)
 _EMPTY.flags.writeable = False
 
 
@@ -34,22 +31,19 @@ _EMPTY.flags.writeable = False
 class CrosslightFrame:
     blue: np.ndarray
     white: np.ndarray
-    back_rail: bool = False
 
 
 class Spectrum770:
-    """Keep short-lived motion state over the same band levels used by Flutter."""
-
     def __init__(self, now):
         self.levels = np.zeros(BANDS)
         self.peaks = np.zeros(BANDS)
         self.held_until = np.zeros(BANDS)
         self.blocks = np.zeros(BANDS)
         self.patterns = None
-        self.started = now
-        self.updated = now
+        self.started = self.updated = now
         self.response = STANDARD_RESPONSE
         self.attack, self.release = envelope_times(self.response, 0.018, 0.12)
+        self.curtain = motion("curtain")
 
     def configure(self, settings, now):
         mode = settings["mode"]
@@ -88,117 +82,106 @@ class Spectrum770:
         self.peaks[dropping] = np.maximum(
             self.levels[dropping], self.peaks[dropping] - dt * PEAK_FALL_PER_SECOND
         )
-
         self.blocks = np.maximum(0, self.blocks - dt * 0.8)
         strike = (delta > 0.10) & (self.blocks == 0)
         self.blocks[strike] = np.minimum(1, targets[strike] + 0.18)
 
     def frame(self, now, opening):
-        """Render the independent layers, with a local transition on each scan."""
         if opening is not None:
-            return self._opening(opening)
+            if opening < 0.85:
+                fill = np.clip((opening - 0.35 - abs(_X - 4) * 0.044) / 0.32, 0, 1)
+                return CrosslightFrame(BLUE_SITES & (_DEPTH < fill), _EMPTY)
+            if opening < 2.05:
+                return CrosslightFrame(BLUE_SITES, WHITE_SITES)
+            return CrosslightFrame(_EMPTY, _EMPTY)
+
         blue, white = self.patterns
         elapsed = max(0.0, now - self.started)
         scan_index, scan_time = divmod(elapsed, SCAN_SECONDS)
         scan_blue, scan_white = blue == BLUE_SCAN, white == WHITE_SCAN
-        phase = scan_time if scan_blue else elapsed
-        blue_index = int(scan_index) % 5 if scan_blue else blue
-        white_index = int(scan_index) % 5 if scan_white else white
+        levels = self.levels[_BAND]
         power = float(self.levels.max())
-        visible = power > VISIBLE_LEVEL
-        upper = np.any(self.peaks > VISIBLE_LEVEL)
-        levels = self.levels[:, None]
-        bars = (levels > VISIBLE_LEVEL) & (_DEPTH <= levels * 0.91)
-        cap_row = np.minimum(SEGMENTS - 2, np.floor(self.peaks[:, None] * (SEGMENTS - 1)))
-        caps = (self.peaks[:, None] > VISIBLE_LEVEL) & (_ROWS >= cap_row) & (_ROWS <= cap_row + 1)
-        blue_mask, rail = self._blue(blue_index, phase, visible, bars, caps)
-        white_mask = self._white(white_index, power, bars, cap_row)
-
+        blue_mask = self._blue(
+            int(scan_index) % 5 if scan_blue else blue,
+            scan_time if scan_blue else elapsed,
+            levels,
+            power,
+        )
+        white_mask = self._white(int(scan_index) % 5 if scan_white else white, levels, power)
         remaining = SCAN_SECONDS - scan_time
-        if (scan_blue or scan_white) and remaining <= 0.52 and (visible or upper):
-            transition = self._transition(remaining)
+        if (scan_blue or scan_white) and remaining <= 0.52 and self.peaks.max() > VISIBLE_LEVEL:
+            transition = _EMPTY
+            if remaining > 0.36:
+                transition = True
+            elif remaining > 0.22:
+                transition = ((COLUMN < 12) & (ROW < 16)) | ((COLUMN >= 12) & (ROW >= 16))
             if scan_blue:
-                blue_mask, rail = transition, False
+                blue_mask = transition
             if scan_white:
                 white_mask = transition
-        return CrosslightFrame(blue_mask, white_mask, rail)
+        return CrosslightFrame(BLUE_SITES & blue_mask, WHITE_SITES & white_mask)
 
-    @staticmethod
-    def _transition(remaining):
-        if remaining > 0.36:
-            return np.ones_like(_EMPTY)
-        if remaining > 0.22:
-            left_back = (_BAND <= 3) & (_DEPTH >= 0.52)
-            right_front = (_BAND >= 5) & (_DEPTH <= 0.48)
-            return left_back | right_front
+    def _blue(self, pattern, elapsed, levels, power):
+        if pattern == 2:  # Two blue rungs sit above each independent white bar.
+            peaks = self.peaks[_BAND]
+            first = 1 + np.rint(peaks * np.maximum(0, _BLUE_COUNT - 2))
+            return (
+                (COLUMN >= 3)
+                & (COLUMN < 21)
+                & (peaks > VISIBLE_LEVEL)
+                & (_BLUE_STEP >= first)
+                & (_BLUE_STEP <= first + 1)
+            )
+        if power <= VISIBLE_LEVEL:
+            return _EMPTY
+        if pattern == 0:  # A broad left curtain and a separate, winding pair (p.41, B-1).
+            phase = elapsed * 2.4
+            edge = 1.4 + 1.2 * np.sin(ROW * 0.21 - phase) + levels
+            wave = (_PAIR <= edge) & (ROW >= 3 * (1 + sin(phase)) - 2 * levels)
+            crest = np.rint(5.3 + 1.6 * np.sin(ROW * 0.19 + phase))
+            return wave | ((_PAIR == crest) & (np.cos(ROW * 0.12 - phase) > -0.65))
+        if pattern == 1:
+            return self.curtain[int(elapsed * 30) % len(self.curtain)]
+        if pattern == 3:  # B-4 has a wide tip at the rear and a second, offset group.
+            phase = 2 * pi * elapsed / 4.4
+            lead = round(4.5 - 3.6 * np.cos(phase))
+            direction = 1 if sin(phase) >= 0 else -1
+            rear_row = round(4 + 4 * np.cos(phase * 2) + (1 - power) * 3)
+            tip = ((abs(_PAIR - lead) <= 1) & (abs(ROW - rear_row) <= 1)) | (
+                (_PAIR == lead) & (ROW > rear_row) & (ROW < rear_row + 6)
+            )
+            trailing = lead - 2 * direction
+            tail = ((_PAIR == trailing) & (ROW >= rear_row + 6) & (ROW <= rear_row + 16)) | (
+                (_PAIR == trailing + direction) & (abs(ROW - rear_row - 11) < 2)
+            )
+            return tip | tail
+        if pattern == 4:  # Top rim and stepped wings surround the moving inner band.
+            rim = (ROW < 2) | ((abs(COLUMN - 11.5) >= 7.5) & (ROW < 18))
+            foot = (ROW >= 22) & (levels > VISIBLE_LEVEL)
+            return rim | foot | (abs(ROW - (22 - levels * 16)) <= 2)
+        if pattern == 5:
+            return _BLUE_STEP <= levels * _BLUE_COUNT + 0.5
         return _EMPTY
 
-    @staticmethod
-    def _opening(age):
-        if age >= 2.05:
-            return CrosslightFrame(_EMPTY, _EMPTY)
-        if age >= 0.85:
-            return CrosslightFrame(_EMPTY, np.ones_like(_EMPTY), True)
-        fill = np.clip((age - 0.35 - _CENTER * 0.044) / 0.32, 0, 1)
-        return CrosslightFrame(_DEPTH < fill, _EMPTY)
-
-    def _blue(self, pattern, elapsed, visible, bars, caps):
-        if pattern == 2:
-            return caps, False
-        if not visible:
-            return _EMPTY, False
-        if pattern == 0:  # Cross Wave
-            wave = 0.63 + 0.22 * np.sin(_BAND * 0.7 - elapsed * 2.4)
-            lead = (_BAND <= 3) & (_DEPTH > wave - 0.23) & (_DEPTH < wave + 0.23)
-            intersection = 0.61 + 0.25 * np.sin(_BAND * 0.94 + elapsed * 2.5)
-            detached = (
-                (_BAND > 1)
-                & (abs(_DEPTH - intersection) < 0.055 + self.levels[:, None] * 0.09)
-                & (np.sin(_BAND * 1.12 - elapsed * 2.2) > -0.25)
-            )
-            return lead | detached, False
-        if pattern == 1:  # Blue Curtain, repeating right-to-left sweep
-            progress = (elapsed % CURTAIN_SECONDS) / CURTAIN_SECONDS
-            center = BANDS + 2.8 - progress * (BANDS + 5.6)
-            distance = abs(_BAND - center)
-            edge = distance > 2.15
-            return (
-                (distance < 3.25)
-                & (_DEPTH > np.where(edge, 0.46, 0.18))
-                & (_DEPTH < np.where(edge, 0.99, 0.80))
-            ), False
-        if pattern == 3:  # Boomerang
-            progress = (elapsed % 2.9) / 2.9
-            x = -1 + progress * (BANDS + 1)
-            y = 0.54 + 0.38 * sin(pi * progress)
-            return (abs(_BAND - x) < 1.2) & (abs(_DEPTH - y) < 0.10), False
-        if pattern == 4:  # Plasma
-            edge = np.minimum(_BAND, BANDS - 1 - _BAND)
-            sides = (_DEPTH > 0.54 + edge * 0.23) & (edge < 2)
-            lower = abs(_DEPTH - (0.22 + self.levels[:, None] * 0.45)) < 0.055
-            return sides | lower, True
-        if pattern == 5:
-            return bars, bool(self.levels.max() >= 0.94)
-        return _EMPTY, False
-
-    def _white(self, pattern, power, bars, cap_row):
-        levels = self.levels[:, None]
+    def _white(self, pattern, levels, power):
+        active = levels > VISIBLE_LEVEL
+        bars = active & (_DEPTH <= levels)
         if pattern == 0:
-            floating = (_ROWS == cap_row) & (self.peaks[:, None] > VISIBLE_LEVEL)
-            return bars | floating
+            peaks = self.peaks[_BAND]
+            return bars | ((peaks > VISIBLE_LEVEL) & (abs(_DEPTH - peaks) <= 1 / ROWS))
         if pattern == 1:
-            foot = (levels > VISIBLE_LEVEL) & (_DEPTH <= levels * 0.33)
-            blocks = self.blocks[:, None]
-            return foot | ((blocks > 0.06) & (_DEPTH <= blocks) & (_DEPTH > blocks - 0.16))
+            blocks = self.blocks[_BAND]
+            return (active & (_DEPTH <= levels * 0.33)) | (
+                (blocks > 0.06) & (_DEPTH <= blocks) & (_DEPTH > blocks - 0.14)
+            )
         if pattern == 2:
             return bars
         if pattern == 3 and power > VISIBLE_LEVEL:
             height = min(1.0, power * 1.7)
-            base = np.broadcast_to(_DEPTH <= min(0.27, power * 0.45), _EMPTY.shape).copy()
-            for width, depth in ((3, 0.39), (2, 0.55), (1, 0.72)):
-                base |= (_CENTER <= width) & (abs(_DEPTH - depth * height) < 0.047)
+            base = _DEPTH <= min(0.24, power * 0.45)
+            for width, depth in ((3.5, 0.34), (2.5, 0.50), (1.5, 0.66)):
+                base |= (abs(_X - 4) <= width) & (abs(_DEPTH - depth * height) < 0.06)
             return base
         if pattern == 4:
-            tops = levels * 0.87
-            return (levels > VISIBLE_LEVEL) & (_DEPTH <= tops) & (_DEPTH > tops - 0.25)
+            return active & (_DEPTH <= levels) & (_DEPTH > levels - 0.24)
         return _EMPTY

@@ -1,0 +1,30 @@
+{
+  "canvas_px": [960, 464],
+  "corner_order": ["top_left", "top_right", "bottom_right", "bottom_left"],
+  "coordinate_origin": "top_left_of_original_image",
+  "processing": ["four-point perspective correction at the effective source resolution (bicubic)", "Lanczos4 upscale to the canvas", "colored non-local means denoising"],
+  "denoising": {"luminance_h": 3.5, "color_h": 5, "template_window": 7, "search_window": 21},
+  "stills": [
+    {
+      "file": "error-front.jpg",
+      "source": "https://static.mercdn.net/item/detail/orig/photos/m47941901047_3.jpg?1786667468",
+      "original_px": [1080, 810],
+      "source_corners_px": [[298.1, 291.8], [816.8, 284.8], [815.1, 527.6], [308.3, 542.0]],
+      "rectified_px": [513, 248]
+    },
+    {
+      "file": "cd-front.jpg",
+      "source": "https://hirose1117.ocnk.net/data/hirose1117/product/20180315_0e65a3.jpg",
+      "original_px": [600, 450],
+      "source_corners_px": [[149.8, 184.7], [454.7, 174.9], [454.0, 310.5], [163.0, 320.5]],
+      "rectified_px": [298, 144]
+    },
+    {
+      "file": "fm-front.jpg",
+      "source": "https://i.ebayimg.com/images/g/1hsAAeSwCctqC8yT/s-l400.jpg",
+      "original_px": [400, 300],
+      "source_corners_px": [[118.5, 79.4], [291.3, 81.8], [290.6, 165.2], [118.2, 165.1]],
+      "rectified_px": [173, 84]
+    }
+  ]
+}

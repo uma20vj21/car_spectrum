@@ -10,6 +10,7 @@ from car_dsp_lab.models.aux_media import AuxMedia
 from car_dsp_lab.processing.dpx770_spectrum import (
     BANDS,
     OPENING_SECONDS,
+    VISIBLE_LEVEL,
     CrosslightFrame,
     Spectrum770,
 )
@@ -23,7 +24,11 @@ class Frame770:
     crosslight: CrosslightFrame
     title: str
     time_text: str
+    detail: str
     source: str
+    tuner: bool
+    playing: bool
+    display_age: float
     title_age: float
     scroll_always: bool
     dolphin_age: float | None
@@ -67,9 +72,9 @@ class Controller770:
     @staticmethod
     def _time_text(position):
         if position is None:
-            return "--:--"
+            return ""
         minutes, seconds = divmod(int(position), 60)
-        return f"{minutes:02d}:{seconds:02d}"
+        return f"{minutes}:{seconds:02d}"
 
     def tick(self):
         now = time.monotonic()
@@ -82,6 +87,7 @@ class Controller770:
         notice = self.receiver.get("notice", "")
         dolphin_age = None
         time_text = ""
+        detail = ""
         if opening is not None:
             title = "welcome"
         elif notice:
@@ -91,15 +97,14 @@ class Controller770:
         else:
             if self.source == "TUNER":
                 title = self.receiver.get("radio_title") or "SELECT STATION"
-                time_text = self.receiver.get("radio_status", "")
+                detail = self.receiver.get("radio_status", "")
             else:
                 title = self.media.display_title(now, show_artist=self.settings["show_artist"])
                 title = title or "PC AUDIO"
                 elapsed = self.media.elapsed(now)
-                total = (
-                    self.media.duration_s if elapsed is not None and self.media.duration_s else None
-                )
-                time_text = f"{self._time_text(elapsed)} / {self._time_text(total)}"
+                time_text = self._time_text(elapsed)
+                if time_text and self.media.duration_s:
+                    detail = f"TOTAL {self._time_text(self.media.duration_s)}"
             if top == "dolphin":
                 dolphin_age = now - self.started
 
@@ -111,7 +116,12 @@ class Controller770:
             crosslight=self.spectrum.frame(now, opening),
             title=title,
             time_text=time_text,
+            detail=detail,
             source=self.receiver.get("source_label") or self.source,
+            tuner=self.source == "TUNER",
+            playing=(self.media.playing and self.media.elapsed(now) is not None)
+            or float(self.spectrum.levels.max()) > VISIBLE_LEVEL,
+            display_age=now - self.started,
             title_age=now - self.title_start,
             scroll_always=(
                 opening is None

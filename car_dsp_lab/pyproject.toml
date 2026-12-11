@@ -29,7 +29,7 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-car_dsp_lab = ["resources/*.dll", "assets/*.wav", "assets/dpx9000/*.png", "assets/dpx9000/*.json", "assets/dpx9000/*.ttf", "assets/dpx9000/licenses/*.txt", "assets/dpx910/*.png", "assets/dpx910/*.json", "assets/dpx910/observed/*.jpg"]
+car_dsp_lab = ["resources/*.dll", "assets/*.wav", "assets/dpx770/*.png", "assets/dpx770/*.json", "assets/dpx770/*.npz", "assets/dpx9000/*.png", "assets/dpx9000/*.json", "assets/dpx9000/*.ttf", "assets/dpx9000/licenses/*.txt", "assets/dpx910/*.png", "assets/dpx910/*.json", "assets/dpx910/observed/*.jpg"]
 
 [tool.ruff]
 line-length = 100

@@ -19,6 +19,15 @@ Set-Content -LiteralPath $taskLog -Value "Windows build $(Get-Date -Format o)" -
 $env:PYTHONUTF8 = '1'
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $taskPushed = $false
+
+function Invoke-FlutterBuildStep([string[]]$BuildArguments, [string]$FailureMessage) {
+    # Flutter and CMake can report informational output to stderr. Windows
+    # PowerShell 5 treats that as an error under Stop, so use the exit code.
+    $ErrorActionPreference = 'Continue'
+    & $Flutter @BuildArguments *>> $taskLog
+    if ($LASTEXITCODE -ne 0) { throw "$FailureMessage See logs/windows_build.log." }
+}
+
 try {
     if (-not $FrontendOnly) {
         & (Join-Path $PSScriptRoot 'build_audio.ps1')
@@ -39,8 +48,8 @@ try {
     # pub get can succeed with cached metadata while native plugin links are
     # still missing. Prepare junctions before the Windows build as well.
     & (Join-Path $PSScriptRoot 'plugin_links.ps1') -Frontend $frontend
-    & $Flutter analyze *>> $taskLog
-    if ($LASTEXITCODE -ne 0) { throw 'Flutter analysis failed.' }
+    # Log informational SDK deprecations and keep warnings and errors fatal.
+    Invoke-FlutterBuildStep -BuildArguments @('analyze', '--no-pub', '--no-fatal-infos') -FailureMessage 'Flutter analysis failed.'
     if (-not $SkipTests) {
         $env:CAR_DSP_REPORT_DIR = Join-Path $taskRoot ('reports\tests\build_' + (Get-Date -Format 'yyyyMMdd_HHmmss_fff'))
         foreach ($taskReportFolder in @('controls','dpx770_polish','ui_revision','radio_text')) {
@@ -49,24 +58,18 @@ try {
         & $Flutter test --no-pub *>> $taskLog
         if ($LASTEXITCODE -ne 0) { throw 'Frontend tests failed.' }
     }
-    # CMake also writes notices to stderr (for example when fetching NuGet).
-    # Windows PowerShell 5 treats these as errors under Stop; use the exit code.
-    $taskErrorAction = $ErrorActionPreference
-    try {
-        $ErrorActionPreference = 'Continue'
-        & $Flutter build windows --release --no-pub *>> $taskLog
-        $taskBuildExit = $LASTEXITCODE
-    } finally {
-        $ErrorActionPreference = $taskErrorAction
-    }
-    if ($taskBuildExit -ne 0) { throw 'Windows build failed. See logs/windows_build.log.' }
+    Invoke-FlutterBuildStep -BuildArguments @('build', 'windows', '--release', '--no-pub') -FailureMessage 'Windows build failed.'
     $bundle = Join-Path $frontend 'build\windows\x64\runner\Release'
+    foreach ($artifact in @('car_dsp_lab.exe', 'flutter_windows.dll', 'data\app.so')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $bundle $artifact) -PathType Leaf)) {
+            throw "The Windows build output is missing $artifact. See logs/windows_build.log."
+        }
+    }
     $destination = Join-Path $taskRoot 'bin\windows'
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $bundle 'car_dsp_lab.exe') -Destination $destination -Force
-    Copy-Item -LiteralPath (Join-Path $bundle 'flutter_windows.dll') -Destination $destination -Force
     Copy-Item -LiteralPath (Join-Path $bundle 'data') -Destination $destination -Recurse -Force
     Get-ChildItem -LiteralPath $bundle -Filter '*.dll' | Copy-Item -Destination $destination -Force
+    Copy-Item -LiteralPath (Join-Path $bundle 'car_dsp_lab.exe') -Destination $destination -Force
     Add-Content -LiteralPath $taskLog -Value "Ready: $destination\car_dsp_lab.exe" -Encoding utf8
 } catch {
     $_ | Out-String | Add-Content -LiteralPath $taskLog -Encoding utf8

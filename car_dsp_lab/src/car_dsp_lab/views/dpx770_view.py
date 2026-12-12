@@ -33,20 +33,34 @@ def _phosphor(row, column, blue):
     pitch = 31.01 + 0.473 * row
     cx = 473.06 - 0.114 * row + (column - 11.5) * pitch
     cy = 171.69 + 8.479 * row + (column - 11.5) * 0.095
-    half_width = 9.55 + row * 0.25
+    half_width = 10.1 + row * 0.25
     skew = (-0.114 + (column - 11.5) * 0.473) / 8.479
     left, top = int(cx - half_width - 10), int(cy - 10)
     y, x = np.mgrid[top : top + 21, left : int(cx + half_width + 11)]
     across = abs(x - cx - (y - cy) * skew)
-    height = 4.0 if row >= 25 else 3.6
+    height = 4.2 if row >= 25 else 3.8
     core = (half_width + 0.5 - across).clip(0, 1) * (height - abs(y - cy)).clip(0, 1)
-    core_ink, halo_ink = ((62, 182, 221), (18, 54, 93)) if blue else ((191, 224, 206), (65, 76, 78))
+    core_ink, halo_ink = (
+        ((84, 179, 221), (19, 60, 105)) if blue else ((166, 220, 206), (62, 85, 95))
+    )
     rgb = (
-        gaussian_filter(core, 0.88)[..., None] * core_ink
+        gaussian_filter(core, 1.04)[..., None] * core_ink
         + gaussian_filter(core, 3.3)[..., None] * halo_ink
+        + gaussian_filter(core, 6.5)[..., None] * (3, 15, 39)
     )
     sprite = pygame.surfarray.make_surface(rgb.clip(0, 255).astype("uint8").swapaxes(0, 1))
     return sprite, (left, top), None, pygame.BLEND_RGB_ADD
+
+
+def _disc_mark():
+    """Small tilted playback disc below SRC on the corrected CD photos."""
+    ink = pygame.Surface((52, 38))
+    pygame.draw.ellipse(ink, (163, 239, 252), (7, 9, 38, 20), 5)
+    pygame.draw.ellipse(ink, (163, 239, 252), (21, 16, 10, 6))
+    ink = pygame.transform.rotozoom(ink, 30, 1)
+    glow = pygame.transform.gaussian_blur(ink, 3)
+    glow.blit(ink, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+    return glow
 
 
 def _blue_accents(image):
@@ -80,6 +94,7 @@ class View770:
         self.small_font = pygame.font.Font(str(FONT), 16)
         self.small_font.bold = True
         self.labels = OrderedDict()
+        self.disc = _disc_mark()
         self.glass = pygame.image.load(str(ASSETS / "glass.png"))
         lamps = pygame.image.load(str(ASSETS / "lamps.png"))
         self.lamps = (_blue_accents(lamps), lamps)
@@ -142,6 +157,13 @@ class View770:
             pygame.draw.line(panel, accent, (382, 158), (432, 158), 3)
         else:
             panel.blit(atlas, _C_MARK, _C_MARK, special_flags=pygame.BLEND_RGB_ADD)
+            if frame.playing:
+                panel.blit(
+                    self.disc,
+                    self.disc.get_rect(center=(50, 178)),
+                    special_flags=pygame.BLEND_RGB_ADD,
+                )
+                self._label(panel, "IN", accent, pygame.Rect(70, 172, 25, 20))
 
         if frame.source == "CD":
             panel.blit(atlas, _CD_MARK, _CD_MARK, special_flags=pygame.BLEND_RGB_ADD)
